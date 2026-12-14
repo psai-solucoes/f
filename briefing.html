@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="psai-formulario" content="briefing">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://connect.facebook.net; connect-src 'self' https://lqxnyfloljgzoagmytuq.supabase.co https://www.facebook.com https://connect.facebook.net; img-src 'self' data: https://www.facebook.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>PSAI</title>
+  <link rel="stylesheet" href="vendor/survey-core.fontless.min.css">
+  <link rel="stylesheet" href="css/psai.css">
+</head>
+<body>
+  <header class="psai-topo">
+    <span class="psai-marca">PSAI</span>
+    <span id="selo-teste" class="psai-selo" hidden>Teste</span>
+  </header>
+
+  <main class="psai-cartao">
+    <p id="aviso" class="psai-aviso" role="status" hidden></p>
+    <div id="formulario" hidden></div>
+  </main>
+
+  <!-- Campo-armadilha: pessoas não veem; robôs preenchem. -->
+  <div class="psai-armadilha" aria-hidden="true">
+    <label for="website_url">Site</label>
+    <input id="website_url" name="website_url" type="text" tabindex="-1" autocomplete="off">
+  </div>
+
+  <noscript><p class="psai-aviso">Ative o JavaScript para responder o formulário.</p></noscript>
+
+  <script src="vendor/survey.core.min.js"></script>
+  <script src="vendor/survey-i18n-pt-br.min.js"></script>
+  <script src="vendor/survey-js-ui.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/telefone.js"></script>
+  <script src="js/pixel.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

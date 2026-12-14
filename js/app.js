@@ -9,7 +9,9 @@
   var VIEW = C.supabaseUrl + "/rest/v1/formularios_publicados";
   var carregouEm = Date.now();
   var params = new URLSearchParams(location.search);
-  var slug = (params.get("f") || "").trim().toLowerCase();
+  // Formulário: pela página curta (/f/checagem lê <meta name="psai-formulario">) ou pelo ?f= antigo.
+  var metaForm = document.querySelector('meta[name="psai-formulario"]');
+  var slug = ((metaForm && metaForm.content) || params.get("f") || "").trim().toLowerCase();
   // Link pessoal (formulário de onboarding): <lead>.<validade>.<assinatura>. Quem confere é o servidor.
   var link = (params.get("l") || "").trim().toLowerCase();
   var pessoal = !!link;
