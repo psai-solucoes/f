@@ -7,6 +7,11 @@ window.PSAI_CONFIG = {
   sessaoHoras: 24,
   esperaTelefoneMs: 800,
   redirecionarEmS: 5,
+  // Os números de cada ?wpp= ficam no banco (config whatsapp_atendentes). Este é só a reserva, se o banco
+  // não tiver número nenhum: o WhatsApp da PSAI, o mesmo do site.
+  whatsappReserva: "554788233753",
+  textoWhatsappReserva: "Olá! Acabei de responder a checagem da PSAI.",
+  textoWhatsappReservaComNome: "Olá! Sou {nome} e acabei de responder a checagem da PSAI.",
   // Só aparece quando houver Pixel ID publicado.
   avisoCookies: {
     titulo: "Cookies",

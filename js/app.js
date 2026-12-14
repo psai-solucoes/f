@@ -15,6 +15,10 @@
   // Link pessoal (formulário de onboarding): <lead>.<validade>.<assinatura>. Quem confere é o servidor.
   var link = (params.get("l") || "").trim().toLowerCase();
   var pessoal = !!link;
+  // Atendente do fim: ?wpp=1, 2, 3... escolhe o WhatsApp para onde a pessoa vai ao terminar
+  // (números na config whatsapp_atendentes do banco). Sem wpp, ou com valor inválido, vale o 1.
+  var wpp = (params.get("wpp") || "").trim();
+  if (!/^[1-9][0-9]?$/.test(wpp)) wpp = "1";
   var alvo = document.getElementById("formulario");
   var aviso = document.getElementById("aviso");
   var armadilha = document.getElementById("website_url");
@@ -134,7 +138,7 @@
         mostrarAviso("Não foi possível abrir o formulário agora. Tente de novo em alguns minutos.");
       });
   } else {
-    var url = VIEW + "?select=slug,versao_id,definicao,teste,meta_pixel_id&slug=eq." + encodeURIComponent(slug);
+    var url = VIEW + "?select=*&slug=eq." + encodeURIComponent(slug);
     fetch(url, { headers: { apikey: C.chavePublica, Accept: "application/json" } })
       .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
       .then(function (linhas) {
@@ -308,6 +312,8 @@
       if (survey.state === "starting") survey.start();
       if (s.pagina > 0 && s.pagina < survey.visiblePages.length) survey.currentPageNo = s.pagina;
     }
+    // Vai junto das respostas (pergunta oculta "wpp"): registra para qual atendente a pessoa foi mandada.
+    survey.setValue("wpp", wpp);
 
     // ---------- envio (8.2) ----------
     var fila = Promise.resolve();
@@ -466,8 +472,38 @@
     window.addEventListener("pagehide", enviarAoSair);
 
     // ---------- fim (8.3) ----------
+    // Fim com WhatsApp: o número é sempre o do atendente do ?wpp= (config whatsapp_atendentes, publicada na
+    // view; wpp sem número cadastrado cai no 1; sem config, o WhatsApp da PSAI do config.js).
+    // O texto é o do servidor quando ele manda (leva o código do lead, que liga a conversa ao lead);
+    // sem resposta do servidor (limite de leads por hora, rede, lead não criado) vai um texto pronto com o nome.
+    function numeroAtendente() {
+      var mapa = pub.whatsapp_atendentes && typeof pub.whatsapp_atendentes === "object" ? pub.whatsapp_atendentes : {};
+      var opcoes = [mapa[wpp], mapa["1"], C.whatsappReserva];
+      for (var i = 0; i < opcoes.length; i++) {
+        var n = String(opcoes[i] == null ? "" : opcoes[i]).replace(/\D/g, "");
+        if (n.length >= 10 && n.length <= 15) return n;
+      }
+      return null;
+    }
+    function linkWhatsApp(r) {
+      var numero = numeroAtendente();
+      if (!numero) return null;
+      var texto = null;
+      if (r.whatsapp_url) {
+        try { texto = new URL(r.whatsapp_url).searchParams.get("text"); } catch (e) { texto = null; }
+      }
+      if (!texto) {
+        var nome = String(survey.getValue("lead_nome") || "").trim().split(/\s+/)[0];
+        texto = nome ? (C.textoWhatsappReservaComNome || "").replace("{nome}", nome) : "";
+        texto = texto || C.textoWhatsappReserva || "Olá!";
+      }
+      return "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto);
+    }
+
     function fim(r) {
-      var destino = r.whatsapp_url || (r.fim_url && /^https:\/\//.test(r.fim_url) ? r.fim_url : null);
+      var destino = null;
+      if (psai.fim === "whatsapp_socio") destino = linkWhatsApp(r);
+      else if (r.fim_url && /^https:\/\//.test(r.fim_url)) destino = r.fim_url;
       var tentativas = 0;
       (function procurar() {
         var lugar = alvo.querySelector("#psai-wa");
@@ -480,7 +516,7 @@
         a.href = destino;
         a.className = "psai-botao";
         a.rel = "noopener";
-        a.textContent = r.whatsapp_url ? "Falar com a PSAI no WhatsApp" : "Continuar";
+        a.textContent = /^https:\/\/wa\.me\//.test(destino) ? "Falar com a PSAI no WhatsApp" : "Continuar";
         var p = document.createElement("p");
         p.className = "psai-contagem";
         lugar.appendChild(a);
