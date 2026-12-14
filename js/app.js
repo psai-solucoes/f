@@ -199,7 +199,8 @@
       atualizarCookies(s);
       var c = {
         slug: slug, sessao_id: s.id, versao_id: pub.versao_id,
-        pagina: survey.currentPageNo + 1, dados: survey.data, concluido: !!concluido,
+        // Tela alcançada: 0 = capa (antes de "Começar"); 1 em diante = telas de perguntas.
+        pagina: survey.state === "starting" ? 0 : survey.currentPageNo + 1, dados: survey.data, concluido: !!concluido,
         website_url: armadilha.value || "", ms_desde_inicio: Date.now() - carregouEm,
         previa: null, onboarding: null,
       };
@@ -271,6 +272,14 @@
       enviar(false);
     });
 
+    // "Começar" na capa não dispara onCurrentPageChanged: registra a chegada à primeira tela aqui.
+    survey.onStarted.add(function (sender) {
+      s.pagina = sender.currentPageNo;
+      s.dados = sender.data;
+      salvar(s);
+      enviar(false);
+    });
+
     survey.onComplete.add(function (sender) {
       clearTimeout(esperaTel);
       s.dados = sender.data;
@@ -326,5 +335,7 @@
 
     alvo.hidden = false;
     survey.render(alvo);
+    // Registra a visita já na abertura (capa ou tela retomada), para medir onde cada visita para.
+    enviar(false);
   }
 })();
