@@ -229,7 +229,7 @@
     var esperaContato = null;
     var CONTATO = {
       lead_nome: "digitando", lead_empresa: "digitando", lead_email: "digitando",
-      consentimento_contato: "ja", consentimento_meta: "ja",
+      consentimento_contato: "ja",
     };
 
     function corpo(concluido) {
@@ -295,8 +295,8 @@
           }, C.esperaTelefoneMs);
         }
       }
-      // A caixa 2 ou o nome podem vir depois do telefone: refaz a correspondência avançada.
-      if (o.name === "consentimento_meta" || o.name === "lead_nome") {
+      // O nome pode vir depois do telefone: refaz a correspondência avançada.
+      if (o.name === "lead_nome") {
         var tel = PSAITelefone.normalizarTelefone(sender.data.lead_whatsapp);
         if (tel && pixel && pixel.telefone) pixel.telefone(tel, sender.data);
       }

@@ -3,7 +3,7 @@
 // - Aceitou: carrega o pixel (init + PageView) e depois relê _fbp/_fbc.
 // - Recusou: sem pixel; o formulário funciona igual.
 // - Lead: mesmo eventID do servidor (a Meta conta uma vez).
-// - Correspondência avançada (telefone e primeiro nome) só com a caixa 2 marcada; o pixel faz o hash.
+// - Correspondência avançada (telefone e primeiro nome) sempre que o pixel está carregado; o pixel faz o hash.
 (function () {
   "use strict";
 
@@ -97,11 +97,6 @@
     return /^[a-zà-öø-ÿ'’-]{2,40}$/.test(p) && p !== "teste" ? p : null;
   }
 
-  function temCaixa2(dados) {
-    var v = dados && dados.consentimento_meta;
-    return v === true || v === "sim" || (Array.isArray(v) && v.indexOf("sim") >= 0);
-  }
-
   window.PSAI_PIXEL = {
     /** Chamado quando o formulário abre. `releitura` relê os cookies na sessão. */
     iniciar: function (id, _sessao, releitura) {
@@ -119,11 +114,11 @@
       window.fbq("track", "Lead", {}, { eventID: String(eventId) });
     },
 
-    /** Correspondência avançada: só com pixel aceito e caixa 2 marcada. */
+    /** Correspondência avançada: telefone e primeiro nome, com o pixel aceito. */
     telefone: function (e164, dados) {
-      if (!carregado || !e164 || !temCaixa2(dados) || !window.fbq) return;
+      if (!carregado || !e164 || !window.fbq) return;
       var ph = String(e164).replace(/\D/g, "");
-      var fn = primeiroNome(dados.lead_nome);
+      var fn = primeiroNome(dados && dados.lead_nome);
       var chave = ph + "|" + (fn || "");
       if (chave === ultimoMatch) return;
       ultimoMatch = chave;
