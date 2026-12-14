@@ -186,14 +186,59 @@
       var local = d.slice(2);
       return local.length === 9 || (local.length === 8 && "2345".indexOf(local.charAt(0)) >= 0);
     }
+    // Máscara do WhatsApp: formata enquanto digita e mantém o cursor no lugar.
+    // Apagar só a pontuação ("-", ")") apaga o dígito antes dela, senão a máscara a devolveria.
+    function aplicarMascara(campo, evento) {
+      var antes = campo.value;
+      if (antes.trim().charAt(0) === "+" && antes.replace(/\D/g, "").indexOf("55") !== 0) return; // outro país
+      var pos = campo.selectionStart;
+      var noFim = pos == null || pos >= antes.length;
+      var digitosAntes = pos == null ? 0 : antes.slice(0, pos).replace(/\D/g, "").length;
+      var valor = antes;
+      if (evento && evento.inputType === "deleteContentBackward" && campo.psaiUltimo != null &&
+          antes.replace(/\D/g, "") === campo.psaiUltimo.replace(/\D/g, "") && digitosAntes > 0) {
+        var d = antes.replace(/\D/g, "");
+        valor = d.slice(0, digitosAntes - 1) + d.slice(digitosAntes);
+        digitosAntes -= 1;
+        noFim = false;
+      }
+      var novo = PSAITelefone.mascararTelefone(valor);
+      campo.psaiUltimo = novo;
+      if (novo === antes) return;
+      campo.value = novo;
+      var alvoPos = novo.length;
+      if (!noFim) {
+        var vistos = 0;
+        alvoPos = novo.charAt(0) === "(" ? 1 : 0;
+        for (var i = 0; i < novo.length && vistos < digitosAntes; i++) {
+          if (/\d/.test(novo.charAt(i))) { vistos++; alvoPos = i + 1; }
+        }
+      }
+      try { campo.setSelectionRange(alvoPos, alvoPos); } catch (e) { /* campo sem seleção */ }
+    }
+
+    // E-mail: o SurveyJS também só grava ao sair do campo; enquanto digita, entra o e-mail que já parece completo.
+    var EMAIL_OK = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i;
+    var campoEmail = null;
+
     survey.onAfterRenderQuestion.add(function (sender, o) {
-      if (o.question.name !== "lead_whatsapp" || !o.htmlElement) return;
+      if (!o.htmlElement) return;
       var campo = o.htmlElement.querySelector("input");
       if (!campo) return;
-      campoTelefone = campo;
-      campo.addEventListener("input", function () {
-        if (telefoneCompleto(campo.value) && campo.value !== o.question.value) o.question.value = campo.value;
-      });
+      if (o.question.name === "lead_whatsapp") {
+        campoTelefone = campo;
+        campo.psaiUltimo = campo.value;
+        campo.addEventListener("input", function (ev) {
+          aplicarMascara(campo, ev);
+          if (telefoneCompleto(campo.value) && campo.value !== o.question.value) o.question.value = campo.value;
+        });
+      } else if (o.question.name === "lead_email") {
+        campoEmail = campo;
+        campo.addEventListener("input", function () {
+          var v = campo.value.trim();
+          if (EMAIL_OK.test(v) && v !== o.question.value) o.question.value = v;
+        });
+      }
     });
     // Tema escuro com as cores do site PSAI; o acabamento fino fica em css/psai.css.
     survey.applyTheme({
@@ -391,6 +436,11 @@
       var tel = alvo.querySelector('[data-name="lead_whatsapp"] input') || campoTelefone;
       if (tel && PSAITelefone.normalizarTelefone(tel.value) && tel.value !== survey.getValue("lead_whatsapp")) {
         survey.setValue("lead_whatsapp", tel.value);
+      }
+      var email = alvo.querySelector('[data-name="lead_email"] input') || campoEmail;
+      var emailDigitado = email ? email.value.trim() : "";
+      if (EMAIL_OK.test(emailDigitado) && emailDigitado !== survey.getValue("lead_email")) {
+        survey.setValue("lead_email", emailDigitado);
       }
       var c = corpo(false);
       var a = assinatura(c);

@@ -41,5 +41,34 @@
     return e164;
   }
 
-  global.PSAITelefone = { normalizarTelefone: normalizarTelefone, telefoneChave: telefoneChave };
+  /**
+   * Máscara enquanto digita: (DD) 9XXXX-XXXX para celular, (DD) XXXX-XXXX para fixo.
+   * Aceita número colado com +55, 55 ou 0 na frente. Número de outro país (+ e DDI diferente de 55) fica como veio.
+   */
+  function mascararTelefone(entrada) {
+    var bruto = String(entrada == null ? "" : entrada);
+    var t = bruto.trim();
+    var d = t.replace(/\D/g, "");
+    if (t.charAt(0) === "+") {
+      if (d.length < 4 || d.indexOf("55") !== 0) return bruto; // ainda digitando o DDI, ou outro país
+      d = d.slice(2);
+    } else if (d.length > 11 && d.indexOf("55") === 0) {
+      d = d.slice(2);
+    }
+    if (d.charAt(0) === "0") d = d.slice(1);
+    d = d.slice(0, 11);
+    if (!d) return "";
+    if (d.length <= 2) return "(" + d;
+    var ddd = d.slice(0, 2);
+    var n = d.slice(2);
+    if (n.length <= 4) return "(" + ddd + ") " + n;
+    if (n.length <= 8) return "(" + ddd + ") " + n.slice(0, 4) + "-" + n.slice(4);
+    return "(" + ddd + ") " + n.slice(0, 5) + "-" + n.slice(5);
+  }
+
+  global.PSAITelefone = {
+    normalizarTelefone: normalizarTelefone,
+    telefoneChave: telefoneChave,
+    mascararTelefone: mascararTelefone,
+  };
 })(typeof window !== "undefined" ? window : globalThis);
