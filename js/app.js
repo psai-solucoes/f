@@ -165,6 +165,36 @@
 
     var survey = new Survey.Model(def);
     survey.locale = "pt-br";
+
+    // Campo tel não atualiza enquanto digita (no SurveyJS o "onTyping" só vale para texto comum):
+    // sem isto, o WhatsApp só entra nos dados quando a pessoa sai do campo, e quem fecha a página
+    // logo depois de digitar se perde. Enquanto digita, entra só número completo (celular com o 9,
+    // ou fixo): "(83) 99812-345" já seria válido pela regra do celular sem 9, mas é outro número.
+    // Número incompleto não entra, e assim não aparece aviso de erro no meio da digitação.
+    var campoTelefone = null;
+    function telefoneCompleto(v) {
+      if (!PSAITelefone.normalizarTelefone(v)) return false;
+      var bruto = String(v).trim();
+      var d = bruto.replace(/\D/g, "");
+      if (bruto.charAt(0) === "+") {
+        if (d.indexOf("55") !== 0) return false; // outro país: entra ao sair do campo
+        d = d.slice(2);
+      } else if (d.length >= 12 && d.indexOf("55") === 0) {
+        d = d.slice(2);
+      }
+      if (d.charAt(0) === "0") d = d.slice(1);
+      var local = d.slice(2);
+      return local.length === 9 || (local.length === 8 && "2345".indexOf(local.charAt(0)) >= 0);
+    }
+    survey.onAfterRenderQuestion.add(function (sender, o) {
+      if (o.question.name !== "lead_whatsapp" || !o.htmlElement) return;
+      var campo = o.htmlElement.querySelector("input");
+      if (!campo) return;
+      campoTelefone = campo;
+      campo.addEventListener("input", function () {
+        if (telefoneCompleto(campo.value) && campo.value !== o.question.value) o.question.value = campo.value;
+      });
+    });
     survey.applyTheme({
       cssVariables: {
         "--sjs-general-backcolor": "#ffffff",
@@ -196,6 +226,11 @@
     var fila = Promise.resolve();
     var esperaTel = null;
     var ultimoTel = null;
+    var esperaContato = null;
+    var CONTATO = {
+      lead_nome: "digitando", lead_empresa: "digitando", lead_email: "digitando",
+      consentimento_contato: "ja", consentimento_meta: "ja",
+    };
 
     function corpo(concluido) {
       atualizarCookies(s);
@@ -265,6 +300,12 @@
         var tel = PSAITelefone.normalizarTelefone(sender.data.lead_whatsapp);
         if (tel && pixel && pixel.telefone) pixel.telefone(tel, sender.data);
       }
+      // Contato vai ao banco assim que muda, não só ao avançar: quem fecha na tela de contato não se perde.
+      // Autorização vai na hora; texto espera a pessoa parar de digitar.
+      if (CONTATO[o.name]) {
+        clearTimeout(esperaContato);
+        esperaContato = setTimeout(function () { enviar(false); }, CONTATO[o.name] === "ja" ? 0 : C.esperaTelefoneMs);
+      }
     });
 
     survey.onCurrentPageChanged.add(function (sender) {
@@ -295,15 +336,39 @@
       }, function () { fim({}); });
     });
 
-    // Melhor esforço ao sair da página (8.2): sendBeacon não tem resposta.
-    document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState !== "hidden" || s.concluido || survey.state === "completed") return;
+    // Ao sair da página (8.2): manda o que ainda não foi. Escuta pagehide também, porque navegadores
+    // dentro de apps (Instagram, Facebook) e o Safari nem sempre avisam pelo visibilitychange.
+    // Se o sendBeacon recusar, tenta fetch com keepalive, que também sobrevive ao fechamento.
+    var ultimaSaida = null;
+    function enviarAoSair() {
+      if (s.concluido || survey.state === "completed") return;
+      // Saindo, o que está digitado é final: número válido entra mesmo sem a pessoa ter saído do campo.
+      var tel = alvo.querySelector('[data-name="lead_whatsapp"] input') || campoTelefone;
+      if (tel && PSAITelefone.normalizarTelefone(tel.value) && tel.value !== survey.getValue("lead_whatsapp")) {
+        survey.setValue("lead_whatsapp", tel.value);
+      }
       var c = corpo(false);
-      if (assinatura(c) === s.ultimoEnvio || !navigator.sendBeacon) return;
+      var a = assinatura(c);
+      if (a === s.ultimoEnvio || a === ultimaSaida) return;
+      ultimaSaida = a;
+      var texto = JSON.stringify(c);
+      var foi = false;
       try {
-        navigator.sendBeacon(FUNCAO, new Blob([JSON.stringify(c)], { type: "text/plain;charset=UTF-8" }));
-      } catch (e) { /* sem envio */ }
+        foi = !!navigator.sendBeacon &&
+          navigator.sendBeacon(FUNCAO, new Blob([texto], { type: "text/plain;charset=UTF-8" }));
+      } catch (e) { foi = false; }
+      if (!foi) {
+        try {
+          fetch(FUNCAO, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: texto })
+            .catch(function () { /* sem envio */ });
+        } catch (e) { /* sem envio */ }
+      }
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") enviarAoSair();
+      else ultimaSaida = null; // voltou para a aba: a próxima saída manda de novo o que mudou
     });
+    window.addEventListener("pagehide", enviarAoSair);
 
     // ---------- fim (8.3) ----------
     function fim(r) {
