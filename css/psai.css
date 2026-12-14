@@ -151,3 +151,24 @@ body {
 }
 #formulario .sd-navigation__start-btn:hover,
 #formulario .sd-navigation__next-btn:hover { background: var(--sjs-primary-backcolor-dark, #0d2a5e); }
+
+/* Capa (antes de "Começar"): bloco centralizado na altura da tela. As telas de perguntas seguem no topo. */
+body:has(.psai-capa) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+body:has(.psai-capa) .psai-topo,
+body:has(.psai-capa) .psai-cartao { width: 100%; }
+body:has(.psai-capa) .psai-cartao { margin: auto; }
+@media (max-width: 480px) {
+  body:has(.psai-capa) { padding-bottom: 0; }
+  body:has(.psai-capa) .psai-cartao {
+    flex: 1;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
