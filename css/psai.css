@@ -172,3 +172,6 @@ body:has(.psai-capa) .psai-cartao { margin: auto; }
     justify-content: center;
   }
 }
+/* Capa: texto e botão "Começar" centralizados na horizontal. */
+.psai-capa { text-align: center; }
+body:has(.psai-capa) #formulario .sd-body__navigation { justify-content: center; }
