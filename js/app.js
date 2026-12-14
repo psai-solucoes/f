@@ -195,25 +195,67 @@
         if (telefoneCompleto(campo.value) && campo.value !== o.question.value) o.question.value = campo.value;
       });
     });
+    // Tema escuro com as cores do site PSAI; o acabamento fino fica em css/psai.css.
     survey.applyTheme({
       cssVariables: {
-        "--sjs-general-backcolor": "#ffffff",
-        "--sjs-general-backcolor-dark": "#eef2fa",
-        "--sjs-general-backcolor-dim": "#f7f9fd",
-        "--sjs-general-backcolor-dim-light": "#f7f9fd",
-        "--sjs-general-forecolor": "#0b1630",
-        "--sjs-general-forecolor-light": "#55627d",
-        "--sjs-primary-backcolor": "#1f4b99",
-        "--sjs-primary-backcolor-dark": "#0d2a5e",
-        "--sjs-primary-backcolor-light": "rgba(31, 75, 153, 0.1)",
-        "--sjs-primary-forecolor": "#ffffff",
-        "--sjs-border-default": "#dfe6f3",
-        "--sjs-border-light": "#eef2fa",
-        "--sjs-font-family": "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-        "--sjs-corner-radius": "10px",
+        "--sjs-general-backcolor": "rgba(255, 255, 255, 0.04)",
+        "--sjs-general-backcolor-dark": "rgba(255, 255, 255, 0.08)",
+        "--sjs-general-backcolor-dim": "transparent",
+        "--sjs-general-backcolor-dim-light": "rgba(255, 255, 255, 0.05)",
+        "--sjs-general-backcolor-dim-dark": "rgba(255, 255, 255, 0.10)",
+        "--sjs-general-forecolor": "#eef2ff",
+        "--sjs-general-forecolor-light": "#8591b0",
+        "--sjs-general-dim-forecolor": "#eef2ff",
+        "--sjs-general-dim-forecolor-light": "#8591b0",
+        "--sjs-primary-backcolor": "#5fd3ff",
+        "--sjs-primary-backcolor-light": "rgba(95, 211, 255, 0.12)",
+        "--sjs-primary-backcolor-dark": "#8ae9ff",
+        "--sjs-primary-forecolor": "#05060c",
+        "--sjs-primary-forecolor-light": "rgba(5, 6, 12, 0.6)",
+        "--sjs-border-default": "rgba(255, 255, 255, 0.14)",
+        "--sjs-border-light": "rgba(255, 255, 255, 0.08)",
+        "--sjs-border-inside": "rgba(255, 255, 255, 0.08)",
+        "--sjs-shadow-small": "0 0 0 1px rgba(255, 255, 255, 0.10)",
+        "--sjs-shadow-small-reset": "0 0 0 0 rgba(255, 255, 255, 0.10)",
+        "--sjs-shadow-inner": "inset 0 0 0 1px rgba(255, 255, 255, 0.14)",
+        "--sjs-shadow-inner-reset": "inset 0 0 0 0 rgba(255, 255, 255, 0.14)",
+        "--sjs-shadow-medium": "0 8px 24px rgba(0, 0, 0, 0.4)",
+        "--sjs-shadow-large": "0 16px 40px rgba(0, 0, 0, 0.5)",
+        "--sjs-special-red": "#ff8a98",
+        "--sjs-special-red-light": "rgba(255, 138, 152, 0.10)",
+        "--sjs-special-red-forecolor": "#05060c",
+        "--sjs-font-family": "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
+        "--sjs-font-editorfont-color": "#eef2ff",
+        "--sjs-font-editorfont-placeholdercolor": "#66718e",
+        "--sjs-questionpanel-backcolor": "transparent",
+        "--sjs-questionpanel-hovercolor": "rgba(255, 255, 255, 0.06)",
+        "--sjs-corner-radius": "12px",
       },
-      isPanelless: false,
+      isPanelless: true,
     });
+
+    // Progresso próprio no topo do cartão ("2 de 5"); o do SurveyJS fica desligado.
+    survey.showProgressBar = false;
+    var progresso = document.createElement("div");
+    progresso.className = "psai-progresso";
+    progresso.hidden = true;
+    progresso.setAttribute("role", "progressbar");
+    progresso.setAttribute("aria-valuemin", "0");
+    progresso.innerHTML = '<div class="psai-progresso__trilho"><span class="psai-progresso__barra"></span></div>' +
+      '<span class="psai-progresso__texto"></span>';
+    alvo.parentNode.insertBefore(progresso, alvo);
+    function atualizarProgresso() {
+      var total = survey.visiblePages.length;
+      if (survey.state !== "running" || total < 2) { progresso.hidden = true; return; }
+      var atual = Math.min(survey.currentPageNo + 1, total);
+      document.body.setAttribute("data-tela", String(atual));
+      progresso.hidden = false;
+      progresso.querySelector(".psai-progresso__barra").style.width = Math.round((atual / total) * 100) + "%";
+      progresso.querySelector(".psai-progresso__texto").textContent = atual + " de " + total;
+      progresso.setAttribute("aria-valuemax", String(total));
+      progresso.setAttribute("aria-valuenow", String(atual));
+      progresso.setAttribute("aria-label", "Etapa " + atual + " de " + total);
+    }
 
     if (s.dados && Object.keys(s.dados).length) {
       survey.data = s.dados;
@@ -309,6 +351,7 @@
     });
 
     survey.onCurrentPageChanged.add(function (sender) {
+      atualizarProgresso();
       s.pagina = sender.currentPageNo;
       s.dados = sender.data;
       salvar(s);
@@ -317,6 +360,7 @@
 
     // "Começar" na capa não dispara onCurrentPageChanged: registra a chegada à primeira tela aqui.
     survey.onStarted.add(function (sender) {
+      atualizarProgresso();
       s.pagina = sender.currentPageNo;
       s.dados = sender.data;
       salvar(s);
@@ -324,6 +368,7 @@
     });
 
     survey.onComplete.add(function (sender) {
+      atualizarProgresso();
       clearTimeout(esperaTel);
       s.dados = sender.data;
       salvar(s);
@@ -402,6 +447,7 @@
 
     alvo.hidden = false;
     survey.render(alvo);
+    atualizarProgresso();
     // Registra a visita já na abertura (capa ou tela retomada), para medir onde cada visita para.
     enviar(false);
   }
