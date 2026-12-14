@@ -1,0 +1,153 @@
+/* Cores do site PSAI. Sem fontes externas (nada de chamadas a terceiros antes do consentimento). */
+:root {
+  --bg: #05060C;
+  --blue: #1f4b99;
+  --cyan: #5fd3ff;
+  --ice: #eaf1ff;
+  --ink: #0b1630;
+  --line: #dfe6f3;
+  --mist: #b9c9ea;
+  --muted: #55627d;
+  --navy: #071a3d;
+  --navy2: #0d2a5e;
+  --ok: #7ee2a8;
+  --paper: #f7f9fd;
+  --fonte: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: var(--fonte);
+  color: var(--ink);
+  background: radial-gradient(1200px 600px at 50% -200px, var(--navy2), var(--navy) 45%, var(--bg) 100%) fixed;
+  min-height: 100vh;
+  padding: 0 12px 48px;
+}
+
+.psai-topo {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 4px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.psai-marca {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 20px;
+  color: var(--ice);
+}
+
+.psai-selo {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cyan);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.psai-cartao {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--paper);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.psai-aviso {
+  margin: 0;
+  padding: 32px 24px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+/* SurveyJS dentro do cartão */
+#formulario .sd-root-modern { background: var(--paper); }
+#formulario .sd-body.sd-body--static { max-width: 100%; padding: 24px 20px 32px; }
+#formulario .sd-title.sd-container-modern__title { padding: 28px 20px 8px; box-shadow: none; }
+
+.psai-fim { text-align: center; padding: 8px 4px 4px; }
+.psai-fim h3 { font-size: 24px; margin: 0 0 12px; color: var(--ink); }
+.psai-fim p { color: var(--muted); line-height: 1.5; margin: 0 0 20px; }
+
+.psai-botao {
+  display: inline-block;
+  padding: 14px 24px;
+  border-radius: 12px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.psai-botao:hover, .psai-botao:focus-visible { background: var(--navy2); }
+/* O SurveyJS pinta links da tela final com a cor primária: garante texto branco no botão. */
+#formulario a.psai-botao, #formulario a.psai-botao:visited, #formulario a.psai-botao:hover { color: #fff; }
+
+.psai-contagem { font-size: 14px; color: var(--muted); margin-top: 12px; }
+
+/* Campo-armadilha: fora da tela, sem display:none (alguns robôs ignoram campos ocultos). */
+.psai-armadilha {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 480px) {
+  body { padding: 0 0 32px; }
+  .psai-cartao { border-radius: 0; }
+  #formulario .sd-body.sd-body--static { padding: 16px 12px 24px; }
+}
+
+/* Aviso de cookies (só aparece com Pixel ID publicado) */
+.psai-cookies {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  padding: 14px 16px;
+  z-index: 1000;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.psai-cookies p { margin: 0 0 10px; }
+.psai-cookies a { color: var(--blue); }
+.psai-cookies-botoes { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.psai-cookies button {
+  font: inherit;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  border: 1px solid var(--blue);
+}
+.psai-cookies-recusar { background: transparent; color: var(--blue); }
+.psai-cookies-aceitar { background: var(--blue); color: #fff; }
+.psai-capa p { font-size: 18px; line-height: 1.55; color: var(--ink); margin: 0 0 14px; }
+.psai-capa strong { color: var(--ink); }
+.psai-capa h1 { font-size: 28px; line-height: 1.2; color: var(--sjs-primary-backcolor, #1f4b99); margin: 4px 0 18px; }
+#formulario .sd-navigation__start-btn,
+#formulario .sd-navigation__next-btn {
+  background: var(--sjs-primary-backcolor, #1f4b99);
+  color: #fff;
+}
+#formulario .sd-navigation__start-btn:hover,
+#formulario .sd-navigation__next-btn:hover { background: var(--sjs-primary-backcolor-dark, #0d2a5e); }

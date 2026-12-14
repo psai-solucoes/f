@@ -1,0 +1,330 @@
+// Página genérica de formulário PSAI (seção 8 da especificação).
+// Lê o formulário publicado, desenha com o SurveyJS e grava aos poucos na função formulario-resposta.
+// Aviso de cookies e pixel ficam em js/pixel.js (PSAI_PIXEL); sem Pixel ID publicado, nada carrega.
+(function () {
+  "use strict";
+
+  var C = window.PSAI_CONFIG;
+  var FUNCAO = C.supabaseUrl + "/functions/v1/formulario-resposta";
+  var VIEW = C.supabaseUrl + "/rest/v1/formularios_publicados";
+  var carregouEm = Date.now();
+  var params = new URLSearchParams(location.search);
+  var slug = (params.get("f") || "").trim().toLowerCase();
+  // Link pessoal (formulário de onboarding): <lead>.<validade>.<assinatura>. Quem confere é o servidor.
+  var link = (params.get("l") || "").trim().toLowerCase();
+  var pessoal = !!link;
+  var alvo = document.getElementById("formulario");
+  var aviso = document.getElementById("aviso");
+  var armadilha = document.getElementById("website_url");
+  var pixel = window.PSAI_PIXEL || null;
+
+  function mostrarAviso(texto) {
+    aviso.textContent = texto;
+    aviso.hidden = false;
+    alvo.hidden = true;
+  }
+
+  // ---------- armazenamento local (com reserva em memória) ----------
+  var memoria = {};
+  var guardar = {
+    ler: function (k) {
+      try { return localStorage.getItem(k); } catch (e) { return memoria[k] || null; }
+    },
+    gravar: function (k, v) {
+      try { localStorage.setItem(k, v); } catch (e) { memoria[k] = v; }
+    },
+  };
+
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 0x100).toString(16).slice(1); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+
+  function cookie(nome) {
+    var m = document.cookie.match(new RegExp("(?:^|; )" + nome + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  // ---------- rastreio (8.1.3), capturado uma vez por sessão ----------
+  var CAMPOS_URL = ["o", "campaign_id", "adset_id", "ad_id", "placement", "fbclid", "gclid"];
+  var UTMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id"];
+
+  function capturarRastreio() {
+    var r = { url_chegada: location.href, referrer: document.referrer || null, utms: {} };
+    UTMS.forEach(function (k) { var v = params.get(k); if (v) r.utms[k] = v; });
+    CAMPOS_URL.forEach(function (k) { var v = params.get(k); if (v) r[k] = v; });
+    r.fbc = cookie("_fbc");
+    r.fbp = cookie("_fbp");
+    r.user_agent = navigator.userAgent;
+    r.idioma = navigator.language || null;
+    r.chegou_em_ms = Date.now();
+    return r;
+  }
+
+  /** Relê _fbp/_fbc (o pixel pode tê-los criado depois). Se mudaram, o rastreio vai de novo. */
+  function atualizarCookies(s) {
+    var fbc = cookie("_fbc"), fbp = cookie("_fbp");
+    if ((fbc && fbc !== s.rastreio.fbc) || (fbp && fbp !== s.rastreio.fbp)) {
+      if (fbc) s.rastreio.fbc = fbc;
+      if (fbp) s.rastreio.fbp = fbp;
+      s.rastreioEnviado = false;
+    }
+  }
+
+  // ---------- sessão (8.1.2) ----------
+  var CHAVE = "psai_f_" + slug + (pessoal ? "_" + link.slice(-12) : "");
+  function lerSessao() {
+    try {
+      var s = JSON.parse(guardar.ler(CHAVE));
+      if (s && s.id && !s.concluido && Date.now() - s.criadoEm < C.sessaoHoras * 3600e3) return s;
+    } catch (e) { /* sessão corrompida: começa outra */ }
+    return null;
+  }
+  function novaSessao() {
+    return {
+      id: uuid(), criadoEm: Date.now(), dados: {}, pagina: 0, rastreio: capturarRastreio(),
+      rastreioEnviado: false, eventoLead: null, concluido: false, ultimoEnvio: null,
+    };
+  }
+  function salvar(s) { guardar.gravar(CHAVE, JSON.stringify(s)); }
+
+  // ---------- início ----------
+  var LINK_INVALIDO = "Este link não é válido ou já venceu. Peça um novo ao sócio da PSAI.";
+  if (params.get("previa")) {
+    mostrarAviso("Este link ainda não está disponível.");
+    return;
+  }
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 80) {
+    mostrarAviso("Não encontramos este formulário.");
+    return;
+  }
+  if (pessoal && !/^[0-9]{1,18}[.][0-9]{9,11}[.][0-9a-f]{32}$/.test(link)) {
+    mostrarAviso(LINK_INVALIDO);
+    return;
+  }
+
+  Survey.FunctionFactory.Instance.register("telefoneValido", function (p) {
+    return !!PSAITelefone.normalizarTelefone(p[0]);
+  });
+
+  if (pessoal) {
+    // Formulário pessoal: sem pixel e sem evento de anúncio; a definição só vem com link válido.
+    fetch(FUNCAO, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify({ acao: "carregar", slug: slug, link: link }),
+    })
+      .then(function (r) {
+        if (r.status === 403) return { negado: true };
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      })
+      .then(function (j) {
+        if (j.negado || !j.definicao) { mostrarAviso(LINK_INVALIDO); return; }
+        iniciar({ definicao: j.definicao, versao_id: null, teste: j.teste === true, meta_pixel_id: null });
+      })
+      .catch(function () {
+        mostrarAviso("Não foi possível abrir o formulário agora. Tente de novo em alguns minutos.");
+      });
+  } else {
+    var url = VIEW + "?select=slug,versao_id,definicao,teste,meta_pixel_id&slug=eq." + encodeURIComponent(slug);
+    fetch(url, { headers: { apikey: C.chavePublica, Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (linhas) {
+        if (!linhas || !linhas.length || !linhas[0].definicao) {
+          mostrarAviso("Não encontramos este formulário. Ele pode ter sido encerrado.");
+          return;
+        }
+        iniciar(linhas[0]);
+      })
+      .catch(function () {
+        mostrarAviso("Não foi possível abrir o formulário agora. Tente de novo em alguns minutos.");
+      });
+  }
+
+  function iniciar(pub) {
+    var def = JSON.parse(JSON.stringify(pub.definicao));
+    var psai = def.psai || {};
+    delete def.psai;
+    if (def.title) document.title = def.title + " | PSAI";
+    if (pub.teste) document.getElementById("selo-teste").hidden = false;
+
+    var s = lerSessao() || novaSessao();
+    atualizarCookies(s);
+    salvar(s);
+    if (!pessoal && pixel && pixel.iniciar) {
+      pixel.iniciar(pub.meta_pixel_id, s, function () { atualizarCookies(s); salvar(s); });
+    }
+
+    var survey = new Survey.Model(def);
+    survey.locale = "pt-br";
+    survey.applyTheme({
+      cssVariables: {
+        "--sjs-general-backcolor": "#ffffff",
+        "--sjs-general-backcolor-dark": "#eef2fa",
+        "--sjs-general-backcolor-dim": "#f7f9fd",
+        "--sjs-general-backcolor-dim-light": "#f7f9fd",
+        "--sjs-general-forecolor": "#0b1630",
+        "--sjs-general-forecolor-light": "#55627d",
+        "--sjs-primary-backcolor": "#1f4b99",
+        "--sjs-primary-backcolor-dark": "#0d2a5e",
+        "--sjs-primary-backcolor-light": "rgba(31, 75, 153, 0.1)",
+        "--sjs-primary-forecolor": "#ffffff",
+        "--sjs-border-default": "#dfe6f3",
+        "--sjs-border-light": "#eef2fa",
+        "--sjs-font-family": "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+        "--sjs-corner-radius": "10px",
+      },
+      isPanelless: false,
+    });
+
+    if (s.dados && Object.keys(s.dados).length) {
+      survey.data = s.dados;
+      // Com capa (firstPageIsStartPage), quem já passou dela volta direto às perguntas.
+      if (survey.state === "starting") survey.start();
+      if (s.pagina > 0 && s.pagina < survey.visiblePages.length) survey.currentPageNo = s.pagina;
+    }
+
+    // ---------- envio (8.2) ----------
+    var fila = Promise.resolve();
+    var esperaTel = null;
+    var ultimoTel = null;
+
+    function corpo(concluido) {
+      atualizarCookies(s);
+      var c = {
+        slug: slug, sessao_id: s.id, versao_id: pub.versao_id,
+        pagina: survey.currentPageNo + 1, dados: survey.data, concluido: !!concluido,
+        website_url: armadilha.value || "", ms_desde_inicio: Date.now() - carregouEm,
+        previa: null, onboarding: null,
+      };
+      if (pessoal) c.link = link;
+      if (!s.rastreioEnviado) c.rastreio = s.rastreio;
+      return c;
+    }
+    function assinatura(c) { return JSON.stringify([c.pagina, c.dados, c.concluido]); }
+
+    function postar(c, tentativas) {
+      return fetch(FUNCAO, {
+        method: "POST", keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify(c),
+      }).then(function (r) {
+        if (r.status >= 500 && tentativas > 1) throw new Error("http " + r.status);
+        return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; });
+      }).catch(function (e) {
+        if (tentativas <= 1) throw e;
+        return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return postar(c, tentativas - 1); });
+      });
+    }
+
+    function enviar(concluido) {
+      var c = corpo(concluido);
+      var a = assinatura(c);
+      if (!concluido && a === s.ultimoEnvio && !c.rastreio) return fila;
+      var p = fila.then(function () { return postar(c, concluido ? 4 : 2); }).then(function (r) {
+        if (r && r.ok) {
+          s.ultimoEnvio = a;
+          if (c.rastreio) s.rastreioEnviado = true;
+          if (r.evento_lead && !s.eventoLead) {
+            s.eventoLead = r.evento_lead;
+            if (pixel && pixel.lead) pixel.lead(r.evento_lead); // uma vez por sessão
+          }
+          salvar(s);
+        }
+        return r;
+      });
+      fila = p.catch(function () { return null; });
+      return p;
+    }
+
+    survey.onValueChanged.add(function (sender, o) {
+      s.dados = sender.data;
+      salvar(s);
+      if (o.name === "lead_whatsapp") {
+        clearTimeout(esperaTel);
+        var e164 = PSAITelefone.normalizarTelefone(o.value);
+        if (e164 && e164 !== ultimoTel) {
+          esperaTel = setTimeout(function () {
+            ultimoTel = e164;
+            if (pixel && pixel.telefone) pixel.telefone(e164, sender.data);
+            enviar(false);
+          }, C.esperaTelefoneMs);
+        }
+      }
+      // A caixa 2 ou o nome podem vir depois do telefone: refaz a correspondência avançada.
+      if (o.name === "consentimento_meta" || o.name === "lead_nome") {
+        var tel = PSAITelefone.normalizarTelefone(sender.data.lead_whatsapp);
+        if (tel && pixel && pixel.telefone) pixel.telefone(tel, sender.data);
+      }
+    });
+
+    survey.onCurrentPageChanged.add(function (sender) {
+      s.pagina = sender.currentPageNo;
+      s.dados = sender.data;
+      salvar(s);
+      enviar(false);
+    });
+
+    survey.onComplete.add(function (sender) {
+      clearTimeout(esperaTel);
+      s.dados = sender.data;
+      salvar(s);
+      enviar(true).then(function (r) {
+        if (r && (r.ok || r._status === 429 || r._status === 400)) {
+          s.concluido = true;
+          salvar(s);
+        }
+        fim(r || {});
+      }, function () { fim({}); });
+    });
+
+    // Melhor esforço ao sair da página (8.2): sendBeacon não tem resposta.
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "hidden" || s.concluido || survey.state === "completed") return;
+      var c = corpo(false);
+      if (assinatura(c) === s.ultimoEnvio || !navigator.sendBeacon) return;
+      try {
+        navigator.sendBeacon(FUNCAO, new Blob([JSON.stringify(c)], { type: "text/plain;charset=UTF-8" }));
+      } catch (e) { /* sem envio */ }
+    });
+
+    // ---------- fim (8.3) ----------
+    function fim(r) {
+      var destino = r.whatsapp_url || (r.fim_url && /^https:\/\//.test(r.fim_url) ? r.fim_url : null);
+      var tentativas = 0;
+      (function procurar() {
+        var lugar = alvo.querySelector("#psai-wa");
+        if (!lugar) {
+          if (++tentativas < 20) setTimeout(procurar, 100);
+          return; // fim sem botão (por exemplo, fora do perfil): não redireciona
+        }
+        if (!destino) return;
+        var a = document.createElement("a");
+        a.href = destino;
+        a.className = "psai-botao";
+        a.rel = "noopener";
+        a.textContent = r.whatsapp_url ? "Falar com a PSAI no WhatsApp" : "Continuar";
+        var p = document.createElement("p");
+        p.className = "psai-contagem";
+        lugar.appendChild(a);
+        lugar.appendChild(p);
+        var falta = C.redirecionarEmS;
+        (function contar() {
+          if (falta <= 0) { location.href = destino; return; }
+          p.textContent = "Abrindo em " + falta + " s…";
+          falta -= 1;
+          setTimeout(contar, 1000);
+        })();
+      })();
+    }
+
+    alvo.hidden = false;
+    survey.render(alvo);
+  }
+})();
