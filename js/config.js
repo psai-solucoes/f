@@ -12,7 +12,7 @@ window.PSAI_CONFIG = {
   whatsappReserva: "554788233753",
   // Agenda (Cal.com): tempo máximo para os horários abrirem, e a mensagem de quem acabou de marcar.
   esperaAgendaMs: 20000,
-  textoWhatsappAgendado: "Olá! Marquei meu diagnóstico gratuito com a PSAI{quando}",
+  textoWhatsappAgendado: "Olá! Marquei minha reunião de diagnóstico gratuito, por vídeo, com a PSAI{quando}",
   textoWhatsappReserva: "Olá! Acabei de responder a checagem da PSAI.",
   textoWhatsappReservaComNome: "Olá! Sou {nome} e acabei de responder a checagem da PSAI.",
 };

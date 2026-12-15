@@ -560,21 +560,25 @@
       document.body.classList.remove("psai-com-agenda");
       caixa.textContent = "";
       var h = document.createElement("h3");
-      h.textContent = "Diagnóstico marcado!";
+      h.textContent = "Reunião marcada!";
       var p = document.createElement("p");
-      p.textContent = (quando ? "Ficou para " + quando + " (horário de Brasília). " : "") +
-        "O convite com o link da chamada vai para o seu e-mail. Agora confirme com a gente no WhatsApp.";
+      p.textContent = "Sua reunião de diagnóstico" + (quando ? " ficou para " + quando + " (horário de Brasília)," : " será") +
+        " por vídeo, no Google Meet. O link da reunião vai para o seu e-mail. Agora avise a gente no WhatsApp que você marcou.";
       caixa.appendChild(h);
       caixa.appendChild(p);
       window.scrollTo(0, 0);
       if (!destino) return;
-      caixa.appendChild(botao("Confirmar no WhatsApp", "", destino));
+      caixa.appendChild(botao("Avisar no WhatsApp", "", destino));
       abrirEm(destino, caixa);
     }
 
     function abrirAgenda(r, lugar, depois) {
       var caixa = document.createElement("div");
       caixa.className = "psai-agenda";
+      // Com o calendário aberto, o texto diz do que é o horário: a reunião por vídeo, não a conversa no WhatsApp.
+      var texto = alvo.querySelector(".psai-fim > p");
+      var textoAntes = texto ? texto.textContent : "";
+      if (texto) texto.textContent = "Escolha o dia e a hora da sua reunião de diagnóstico, por vídeo no Google Meet.";
       var espera = document.createElement("p");
       espera.className = "psai-contagem";
       espera.setAttribute("role", "status");
@@ -590,6 +594,7 @@
         if (acabou) return;
         acabou = true;
         quadro.remove();
+        if (texto) texto.textContent = textoAntes;
         document.body.classList.remove("psai-com-agenda");
         espera.textContent = "Os horários não abriram agora. Chame no WhatsApp que um sócio marca com você.";
       }
