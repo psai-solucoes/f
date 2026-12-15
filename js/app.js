@@ -509,23 +509,25 @@
       return "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto);
     }
 
-    function botao(texto, classe, href) {
-      var a = document.createElement(href ? "a" : "button");
-      if (href) { a.href = href; a.rel = "noopener"; } else a.type = "button";
-      a.className = "psai-botao" + (classe ? " " + classe : "");
+    function botao(texto, href) {
+      var a = document.createElement("a");
+      a.href = href;
+      a.rel = "noopener";
+      a.className = "psai-botao";
       a.textContent = texto;
       return a;
     }
 
-    /** Conta alguns segundos e abre o destino; o botão continua valendo para quem não quer esperar. */
-    function abrirEm(destino, lugar) {
+    /** Conta alguns segundos e abre o destino. O aviso diz o que vai acontecer. */
+    function abrirEm(destino, lugar, aviso) {
       var p = document.createElement("p");
       p.className = "psai-contagem";
+      p.setAttribute("role", "status");
       lugar.appendChild(p);
       var falta = C.redirecionarEmS;
       (function contar() {
-        if (falta <= 0) { location.href = destino; return; }
-        p.textContent = "Abrindo em " + falta + " s…";
+        if (falta <= 0) { p.textContent = aviso + "…"; location.href = destino; return; }
+        p.textContent = aviso + " em " + falta + " s…";
         falta -= 1;
         setTimeout(contar, 1000);
       })();
@@ -563,22 +565,17 @@
       h.textContent = "Reunião marcada!";
       var p = document.createElement("p");
       p.textContent = "Sua reunião de diagnóstico" + (quando ? " ficou para " + quando + " (horário de Brasília)," : " será") +
-        " por vídeo, no Google Meet. O link da reunião vai para o seu e-mail. Agora avise a gente no WhatsApp que você marcou.";
+        " por vídeo, no Google Meet. O link da reunião vai para o seu e-mail.";
       caixa.appendChild(h);
       caixa.appendChild(p);
       window.scrollTo(0, 0);
       if (!destino) return;
-      caixa.appendChild(botao("Avisar no WhatsApp", "", destino));
-      abrirEm(destino, caixa);
+      abrirEm(destino, caixa, "Redirecionando para o WhatsApp");
     }
 
-    function abrirAgenda(r, lugar, depois) {
+    function abrirAgenda(r, lugar, destino) {
       var caixa = document.createElement("div");
       caixa.className = "psai-agenda";
-      // Com o calendário aberto, o texto diz do que é o horário: a reunião por vídeo, não a conversa no WhatsApp.
-      var texto = alvo.querySelector(".psai-fim > p");
-      var textoAntes = texto ? texto.textContent : "";
-      if (texto) texto.textContent = "Escolha o dia e a hora da sua reunião de diagnóstico, por vídeo no Google Meet.";
       var espera = document.createElement("p");
       espera.className = "psai-contagem";
       espera.setAttribute("role", "status");
@@ -587,16 +584,20 @@
       quadro.id = "psai-agenda-quadro";
       caixa.appendChild(espera);
       caixa.appendChild(quadro);
-      lugar.insertBefore(caixa, depois);
+      lugar.appendChild(caixa);
       document.body.classList.add("psai-com-agenda");
       var acabou = false;
       function falhou() {
         if (acabou) return;
         acabou = true;
-        quadro.remove();
-        if (texto) texto.textContent = textoAntes;
+        // Sem calendário, o WhatsApp é a única saída: só aqui o botão aparece.
         document.body.classList.remove("psai-com-agenda");
-        espera.textContent = "Os horários não abriram agora. Chame no WhatsApp que um sócio marca com você.";
+        caixa.remove();
+        var h = alvo.querySelector(".psai-fim > h3");
+        var p = alvo.querySelector(".psai-fim > p");
+        if (h) h.textContent = "Recebemos suas respostas";
+        if (p) p.textContent = "Os horários não abriram agora. Chame no WhatsApp que um sócio da PSAI marca a reunião com você.";
+        if (destino) lugar.appendChild(botao("Marcar pelo WhatsApp", destino));
       }
       var limite = setTimeout(falhou, C.esperaAgendaMs);
       window.PSAI_AGENDA.abrir({
@@ -629,21 +630,13 @@
           return; // fim sem botão (por exemplo, fora do perfil): não redireciona
         }
         if (comAgenda) {
-          // Duas opções, sem abrir nada sozinho: a pessoa escolhe.
-          var marcar = botao("Marque um diagnóstico gratuito", "psai-botao--agenda");
-          var zap = destino ? botao("Tire dúvidas no WhatsApp", "psai-botao--segundo", destino) : null;
-          lugar.className = "psai-opcoes";
-          lugar.appendChild(marcar);
-          if (zap) lugar.appendChild(zap);
-          marcar.addEventListener("click", function () {
-            marcar.remove();
-            abrirAgenda(r, lugar, zap);
-          });
+          // Direto para o calendário: marcar a reunião é o único passo que falta.
+          abrirAgenda(r, lugar, destino);
           return;
         }
         if (!destino) return;
-        lugar.appendChild(botao(/^https:\/\/wa\.me\//.test(destino) ? "Falar com a PSAI no WhatsApp" : "Continuar", "", destino));
-        abrirEm(destino, lugar);
+        lugar.appendChild(botao(/^https:\/\/wa\.me\//.test(destino) ? "Falar com a PSAI no WhatsApp" : "Continuar", destino));
+        abrirEm(destino, lugar, "Abrindo");
       })();
     }
 

@@ -1,4 +1,4 @@
-// Agenda do fim do formulário (Cal.com), aberta dentro da página. Só carrega quando a pessoa toca em marcar.
+// Agenda do fim do formulário (Cal.com), aberta dentro da página. Só carrega quando a pessoa termina de responder.
 // O trecho de carga é o oficial do Cal.com (https://cal.com/help/embedding), sem mudança de comportamento.
 (function () {
   "use strict";
