@@ -12,13 +12,4 @@ window.PSAI_CONFIG = {
   whatsappReserva: "554788233753",
   textoWhatsappReserva: "Olá! Acabei de responder a checagem da PSAI.",
   textoWhatsappReservaComNome: "Olá! Sou {nome} e acabei de responder a checagem da PSAI.",
-  // Só aparece quando houver Pixel ID publicado.
-  avisoCookies: {
-    titulo: "Cookies",
-    texto: "Usamos cookies de medição para saber quais anúncios trazem visitas e melhorar o que mostramos. Você pode recusar: o formulário funciona do mesmo jeito.",
-    aceitar: "Aceitar",
-    recusar: "Recusar",
-    linkPolitica: "", // [DECISÃO] link da política de privacidade, quando existir
-    textoPolitica: "Política de privacidade",
-  },
 };

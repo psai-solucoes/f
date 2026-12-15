@@ -1,6 +1,6 @@
 // Página genérica de formulário PSAI (seção 8 da especificação).
 // Lê o formulário publicado, desenha com o SurveyJS e grava aos poucos na função formulario-resposta.
-// Aviso de cookies e pixel ficam em js/pixel.js (PSAI_PIXEL); sem Pixel ID publicado, nada carrega.
+// O pixel fica em js/pixel.js (PSAI_PIXEL); sem Pixel ID publicado, nada carrega.
 (function () {
   "use strict";
 
