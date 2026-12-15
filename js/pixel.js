@@ -58,6 +58,12 @@
       window.fbq("track", "Lead", {}, { eventID: String(eventId) });
     },
 
+    /** Evento personalizado (PartialAndComplete, Complete) com o mesmo id do servidor. */
+    evento: function (nome, eventId) {
+      if (!carregado || !nome || !eventId || !window.fbq) return;
+      window.fbq("trackCustom", nome, {}, { eventID: String(eventId) });
+    },
+
     /** Correspondência avançada: telefone e primeiro nome, com o pixel carregado. */
     telefone: function (e164, dados) {
       if (!carregado || !e164 || !window.fbq) return;

@@ -366,6 +366,15 @@
             s.eventoLead = r.evento_lead;
             if (pixel && pixel.lead) pixel.lead(r.evento_lead); // uma vez por sessão
           }
+          // Eventos de campanha, com o mesmo id do servidor (a Meta conta uma vez): parcial + completo e só completo.
+          if (r.evento_parcial_completo && !s.eventoParcialCompleto) {
+            s.eventoParcialCompleto = r.evento_parcial_completo;
+            if (pixel && pixel.evento) pixel.evento("PartialAndComplete", r.evento_parcial_completo);
+          }
+          if (r.evento_completo && !s.eventoCompleto) {
+            s.eventoCompleto = r.evento_completo;
+            if (pixel && pixel.evento) pixel.evento("Complete", r.evento_completo);
+          }
           salvar(s);
         }
         return r;
