@@ -509,10 +509,113 @@
       return "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto);
     }
 
+    function botao(texto, classe, href) {
+      var a = document.createElement(href ? "a" : "button");
+      if (href) { a.href = href; a.rel = "noopener"; } else a.type = "button";
+      a.className = "psai-botao" + (classe ? " " + classe : "");
+      a.textContent = texto;
+      return a;
+    }
+
+    /** Conta alguns segundos e abre o destino; o botão continua valendo para quem não quer esperar. */
+    function abrirEm(destino, lugar) {
+      var p = document.createElement("p");
+      p.className = "psai-contagem";
+      lugar.appendChild(p);
+      var falta = C.redirecionarEmS;
+      (function contar() {
+        if (falta <= 0) { location.href = destino; return; }
+        p.textContent = "Abrindo em " + falta + " s…";
+        falta -= 1;
+        setTimeout(contar, 1000);
+      })();
+    }
+
+    // ---------- marcar o diagnóstico (Cal.com, dentro da página) ----------
+    // O link vem do banco (config agenda_link, na view). Sem link, o fim é só o WhatsApp.
+    // Para o Cal.com vão nome e e-mail (já preenchidos) e o id da sessão, que liga a reserva ao lead no servidor.
+    var agendaLink = /^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*$/i.test(pub.agenda_link || "") ? pub.agenda_link : null;
+
+    function linkDepoisDeMarcar(r, quando) {
+      var numero = numeroAtendente();
+      if (!numero) return null;
+      var texto = C.textoWhatsappAgendado.replace("{quando}", quando ? " para " + quando : "") +
+        (r.codigo ? " (" + r.codigo + ")" : "") + ".";
+      return "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto);
+    }
+
+    function quandoPorExtenso(iso) {
+      var d = new Date(iso || "");
+      if (isNaN(d.getTime())) return "";
+      var f = function (o) { o.timeZone = "America/Sao_Paulo"; return new Intl.DateTimeFormat("pt-BR", o).format(d); };
+      return f({ weekday: "long" }) + ", " + f({ day: "2-digit", month: "2-digit" }) + ", às " +
+        f({ hour: "2-digit", minute: "2-digit" });
+    }
+
+    function marcado(r, inicio) {
+      var quando = quandoPorExtenso(inicio);
+      var destino = linkDepoisDeMarcar(r, quando);
+      var caixa = alvo.querySelector(".psai-fim");
+      if (!caixa) { if (destino) location.href = destino; return; }
+      document.body.classList.remove("psai-com-agenda");
+      caixa.textContent = "";
+      var h = document.createElement("h3");
+      h.textContent = "Diagnóstico marcado!";
+      var p = document.createElement("p");
+      p.textContent = (quando ? "Ficou para " + quando + " (horário de Brasília). " : "") +
+        "O convite com o link da chamada vai para o seu e-mail. Agora confirme com a gente no WhatsApp.";
+      caixa.appendChild(h);
+      caixa.appendChild(p);
+      window.scrollTo(0, 0);
+      if (!destino) return;
+      caixa.appendChild(botao("Confirmar no WhatsApp", "", destino));
+      abrirEm(destino, caixa);
+    }
+
+    function abrirAgenda(r, lugar, depois) {
+      var caixa = document.createElement("div");
+      caixa.className = "psai-agenda";
+      var espera = document.createElement("p");
+      espera.className = "psai-contagem";
+      espera.setAttribute("role", "status");
+      espera.textContent = "Abrindo os horários…";
+      var quadro = document.createElement("div");
+      quadro.id = "psai-agenda-quadro";
+      caixa.appendChild(espera);
+      caixa.appendChild(quadro);
+      lugar.insertBefore(caixa, depois);
+      document.body.classList.add("psai-com-agenda");
+      var acabou = false;
+      function falhou() {
+        if (acabou) return;
+        acabou = true;
+        quadro.remove();
+        document.body.classList.remove("psai-com-agenda");
+        espera.textContent = "Os horários não abriram agora. Chame no WhatsApp que um sócio marca com você.";
+      }
+      var limite = setTimeout(falhou, C.esperaAgendaMs);
+      window.PSAI_AGENDA.abrir({
+        link: agendaLink,
+        onde: quadro,
+        nome: String(survey.getValue("lead_nome") || "").trim(),
+        email: String(survey.getValue("lead_email") || "").trim(),
+        sessao: s.id,
+        pronta: function () { clearTimeout(limite); if (!acabou) espera.remove(); },
+        falhou: function () { clearTimeout(limite); falhou(); },
+        marcou: function (inicio) {
+          clearTimeout(limite);
+          if (acabou) return;
+          acabou = true;
+          marcado(r, inicio);
+        },
+      });
+    }
+
     function fim(r) {
       var destino = null;
       if (psai.fim === "whatsapp_socio") destino = linkWhatsApp(r);
       else if (r.fim_url && /^https:\/\//.test(r.fim_url)) destino = r.fim_url;
+      var comAgenda = psai.fim === "whatsapp_socio" && agendaLink && window.PSAI_AGENDA;
       var tentativas = 0;
       (function procurar() {
         var lugar = alvo.querySelector("#psai-wa");
@@ -520,23 +623,22 @@
           if (++tentativas < 20) setTimeout(procurar, 100);
           return; // fim sem botão (por exemplo, fora do perfil): não redireciona
         }
+        if (comAgenda) {
+          // Duas opções, sem abrir nada sozinho: a pessoa escolhe.
+          var marcar = botao("Marque um diagnóstico gratuito", "psai-botao--agenda");
+          var zap = destino ? botao("Tire dúvidas no WhatsApp", "psai-botao--segundo", destino) : null;
+          lugar.className = "psai-opcoes";
+          lugar.appendChild(marcar);
+          if (zap) lugar.appendChild(zap);
+          marcar.addEventListener("click", function () {
+            marcar.remove();
+            abrirAgenda(r, lugar, zap);
+          });
+          return;
+        }
         if (!destino) return;
-        var a = document.createElement("a");
-        a.href = destino;
-        a.className = "psai-botao";
-        a.rel = "noopener";
-        a.textContent = /^https:\/\/wa\.me\//.test(destino) ? "Falar com a PSAI no WhatsApp" : "Continuar";
-        var p = document.createElement("p");
-        p.className = "psai-contagem";
-        lugar.appendChild(a);
-        lugar.appendChild(p);
-        var falta = C.redirecionarEmS;
-        (function contar() {
-          if (falta <= 0) { location.href = destino; return; }
-          p.textContent = "Abrindo em " + falta + " s…";
-          falta -= 1;
-          setTimeout(contar, 1000);
-        })();
+        lugar.appendChild(botao(/^https:\/\/wa\.me\//.test(destino) ? "Falar com a PSAI no WhatsApp" : "Continuar", "", destino));
+        abrirEm(destino, lugar);
       })();
     }
 

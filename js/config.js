@@ -10,6 +10,9 @@ window.PSAI_CONFIG = {
   // Os números de cada ?wpp= ficam no banco (config whatsapp_atendentes). Este é só a reserva, se o banco
   // não tiver número nenhum: o WhatsApp da PSAI, o mesmo do site.
   whatsappReserva: "554788233753",
+  // Agenda (Cal.com): tempo máximo para os horários abrirem, e a mensagem de quem acabou de marcar.
+  esperaAgendaMs: 20000,
+  textoWhatsappAgendado: "Olá! Marquei meu diagnóstico gratuito com a PSAI{quando}",
   textoWhatsappReserva: "Olá! Acabei de responder a checagem da PSAI.",
   textoWhatsappReservaComNome: "Olá! Sou {nome} e acabei de responder a checagem da PSAI.",
 };
