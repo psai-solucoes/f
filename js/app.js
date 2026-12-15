@@ -98,6 +98,8 @@
     };
   }
   function salvar(s) { guardar.gravar(CHAVE, JSON.stringify(s)); }
+  // Resposta final ainda sem confirmação do servidor: se a página fechar antes, a próxima abertura reenvia.
+  var PENDENTE = CHAVE + "_envio";
 
   // ---------- início ----------
   var LINK_INVALIDO = "Este link não é válido ou já venceu. Peça um novo ao sócio da PSAI.";
@@ -354,6 +356,15 @@
       });
     }
 
+    function recebida(r) { return !!r && (r.ok || r._status === 429 || r._status === 400); }
+
+    function reenviarPendente() {
+      var c = null;
+      try { c = JSON.parse(guardar.ler(PENDENTE)); } catch (e) { c = null; }
+      if (!c || c.sessao_id === s.id) return;
+      postar(c, 2).then(function (r) { if (recebida(r)) guardar.gravar(PENDENTE, ""); }, function () { /* fica para a próxima */ });
+    }
+
     function enviar(concluido) {
       var c = corpo(concluido);
       var a = assinatura(c);
@@ -431,12 +442,12 @@
       atualizarProgresso();
       clearTimeout(esperaTel);
       s.dados = sender.data;
+      // Terminou: recarregar a página começa um formulário novo, mesmo se o envio ainda não voltou.
+      s.concluido = true;
       salvar(s);
+      guardar.gravar(PENDENTE, JSON.stringify(corpo(true)));
       enviar(true).then(function (r) {
-        if (r && (r.ok || r._status === 429 || r._status === 400)) {
-          s.concluido = true;
-          salvar(s);
-        }
+        if (recebida(r)) guardar.gravar(PENDENTE, "");
         fim(r || {});
       }, function () { fim({}); });
     });
@@ -644,6 +655,7 @@
     survey.render(alvo);
     atualizarProgresso();
     // Registra a visita já na abertura (capa ou tela retomada), para medir onde cada visita para.
+    reenviarPendente();
     enviar(false);
   }
 })();
