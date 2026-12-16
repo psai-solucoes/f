@@ -1,141 +1,111 @@
-/* Identidade do site PSAI (fundo escuro, Inter/Inter Tight, degradê da marca).
-   Fontes servidas daqui mesmo: nada de chamadas a terceiros antes do consentimento (licenças em fonts/). */
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("../fonts/inter.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* Identidade do site PSAI (fundo claro, Inter Tight, degraus da marca).
+   Fonte servida daqui mesmo: nada de chamadas a terceiros (licenças em fonts/). */
 @font-face {
   font-family: "Inter Tight";
   font-style: normal;
-  font-weight: 700 800;
+  font-weight: 400 800;
   font-display: swap;
   src: url("../fonts/inter-tight.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Space Grotesk";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("../fonts/space-grotesk.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
-  --bg: #05060C;
-  --ink: #eef2ff;          /* texto principal */
-  --ink-2: #b9c4de;        /* texto de apoio */
-  --muted: #8591b0;        /* legendas, contagem */
-  --cyan: #5fd3ff;
-  --blue: #5b8cff;
-  --navy: #071a3d;
-  --g: linear-gradient(92deg, #8ae9ff 0%, #5b8cff 52%, #b88cff 100%);
-  --linha: rgba(255, 255, 255, 0.12);
-  --linha-forte: rgba(255, 255, 255, 0.22);
-  --vidro: rgba(255, 255, 255, 0.04);
-  --erro: #ff8a98;
-  --fonte: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --fonte-titulo: "Inter Tight", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  color-scheme: dark;
+  --tinta: #0a0f1e;
+  --cinza: #5a6175;        /* texto de apoio */
+  --claro: #f1f3f9;        /* fundo da página */
+  --campo: #f4f6fb;
+  --azul: #2f5bff;
+  --azul-e: #1f45dc;
+  --linha: #dde1ec;
+  --borda: #8a93a9;        /* contorno de campos e opções */
+  --erro: #b81f35;
+  --entra: cubic-bezier(.16, 1, .3, 1);
+  --mola: cubic-bezier(.34, 1.5, .6, 1);
+  --fonte: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
-
+html { -webkit-text-size-adjust: 100%; }
 html, body { margin: 0; min-height: 100%; }
 
 body {
   font-family: var(--fonte);
-  color: var(--ink);
-  background: var(--bg);
+  letter-spacing: -0.005em;
+  color: var(--tinta);
+  background: var(--claro);
   min-height: 100vh;
-  padding: 0 16px 56px;
+  min-height: 100dvh;
+  padding: 0 24px 56px;
+  position: relative;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* Brilhos e grade de pontos do site, presos à tela. */
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-body::before {
-  background:
-    radial-gradient(70vw 60vh at 0% 0%, rgba(91, 108, 255, 0.20), transparent 70%),
-    radial-gradient(60vw 60vh at 100% 100%, rgba(155, 107, 255, 0.16), transparent 70%);
-}
-body::after {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.2px);
-  background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 80%);
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 80%);
 }
 
 /* ---------- topo ---------- */
 .psai-topo {
   max-width: 640px;
   margin: 0 auto;
-  padding: 24px 2px 18px;
+  height: 84px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 14px;
 }
-.psai-logo { display: block; height: 30px; width: auto; }
+.psai-logo { display: block; height: 27px; width: auto; overflow: visible; }
+.psai-logo text { font: 800 61px var(--fonte); letter-spacing: -3.2px; fill: currentColor; }
 
 .psai-selo {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(95, 211, 255, 0.12);
-  border: 1px solid rgba(95, 211, 255, 0.4);
-  color: var(--cyan);
+  padding: 7px 12px;
+  border-radius: 99px;
+  background: #e3e9ff;
+  color: var(--azul-e);
   font-weight: 600;
-  letter-spacing: 0.02em;
 }
 
 /* ---------- cartão ---------- */
 .psai-cartao {
+  width: 100%;
   max-width: 640px;
   margin: 0 auto;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 24px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: #fff;
+  border-radius: 36px;
   overflow: hidden;
 }
-
 .psai-aviso {
   margin: 0;
-  padding: 40px 32px;
-  font-size: 17px;
-  line-height: 1.55;
-  color: var(--ink);
+  padding: 56px 40px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.45;
   text-align: center;
+  text-wrap: balance;
 }
+
+/* ---------- degraus da marca (js/cena.js) ---------- */
+.psai-cena { pointer-events: none; }
+.psai-cena__palco { position: relative; width: 100%; aspect-ratio: 1070 / 850; }
+.psai-cena img { position: absolute; display: block; }
+.psai-cena__degrau { inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .45s ease .25s; }
+.psai-cena__degrau.psai-aceso { opacity: 1; }
+.psai-cena__bola { width: 11.6%; height: auto; transform: translate(-50%, -50%); }
+
+/* Telas menores que o computador: degraus pequenos ao lado da logo. */
+.psai-cena { position: absolute; top: 8px; right: max(24px, calc(50% - 320px)); width: 88px; }
 
 /* ---------- progresso (substitui o do SurveyJS) ---------- */
 .psai-progresso {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 30px 44px 0;
+  gap: 16px;
+  padding: 36px 44px 0;
 }
 .psai-progresso[hidden] { display: none; }
 .psai-progresso__trilho {
   flex: 1;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  height: 8px;
+  border-radius: 99px;
+  background: #e6eaf4;
   overflow: hidden;
 }
 .psai-progresso__barra {
@@ -143,14 +113,13 @@ body::after {
   height: 100%;
   width: 0;
   border-radius: inherit;
-  background: var(--g);
-  box-shadow: 0 0 14px rgba(91, 140, 255, 0.6);
-  transition: width 0.4s ease;
+  background: var(--azul);
+  transition: width .7s var(--entra);
 }
 .psai-progresso__texto {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--cinza);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -162,53 +131,54 @@ body::after {
 #formulario .sd-root-modern__wrapper,
 #formulario .sd-container-modern { background: transparent; }
 #formulario .sd-root-modern { font-family: var(--fonte); }
-#formulario .sd-body.sd-body--static { max-width: 100%; padding: 26px 44px 44px; }
+#formulario .sd-body.sd-body--static { max-width: 100%; padding: 28px 44px 44px; }
 #formulario .sd-page { padding: 0; }
 
 /* Título do formulário (briefing) */
 #formulario .sd-title.sd-container-modern__title { padding: 36px 44px 0; box-shadow: none; background: transparent; }
 #formulario .sd-header__text .sd-title,
 #formulario .sd-container-modern__title .sd-title {
-  font-family: var(--fonte-titulo);
-  font-weight: 800;
-  font-size: 32px;
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-  color: #fff;
+  font-family: var(--fonte);
+  font-weight: 600;
+  font-size: 44px;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  color: var(--tinta);
 }
-#formulario .sd-container-modern__title .sd-description { color: var(--ink-2); font-size: 16px; line-height: 1.55; margin-top: 10px; }
+#formulario .sd-container-modern__title .sd-description { color: var(--cinza); font-size: 18px; line-height: 1.45; margin-top: 12px; }
 /* Título e descrição do formulário só na primeira tela: nas outras, as perguntas sobem. */
 body[data-tela]:not([data-tela="1"]) #formulario .sd-title.sd-container-modern__title { display: none; }
 
 /* Título de cada tela */
 #formulario .sd-page__title {
-  font-family: var(--fonte-titulo);
-  font-weight: 800;
-  font-size: 30px;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  color: #fff;
+  font-family: var(--fonte);
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  color: var(--tinta);
   margin: 0 0 6px;
 }
-#formulario .sd-page__description { color: var(--ink-2); }
+#formulario .sd-page__description { color: var(--cinza); }
 
 /* Perguntas */
-#formulario .sd-row { margin-top: 30px; }
+#formulario .sd-row { margin-top: 32px; }
 #formulario .sd-page__row:first-of-type,
-#formulario .sd-page__title + .sd-page__row { margin-top: 22px; }
+#formulario .sd-page__title + .sd-page__row { margin-top: 24px; }
 #formulario .sd-question__header--location-top { padding-bottom: 12px; }
 #formulario .sd-question__title {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1.4;
-  color: var(--ink);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--tinta);
 }
-#formulario .sd-question__title--error { color: var(--ink); }
-#formulario .sd-question__required-text { color: var(--cyan); }
+#formulario .sd-question__title--error { color: var(--tinta); }
+#formulario .sd-question__required-text { color: var(--azul); }
 #formulario .sd-question__description {
-  color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.45;
+  color: var(--cinza);
+  font-size: 16px;
+  line-height: 1.4;
   margin-top: 4px;
 }
 
@@ -218,219 +188,181 @@ body[data-tela]:not([data-tela="1"]) #formulario .sd-title.sd-container-modern__
   width: 100%;
   height: auto;
   font-family: var(--fonte);
-  font-size: 16px; /* 16px: o iPhone não dá zoom ao tocar */
-  color: var(--ink);
-  min-height: 54px;
-  padding: 15px 16px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 0 0 1px var(--linha);
-  transition: box-shadow 0.15s ease, background 0.15s ease;
+  font-size: 17px; /* 16px ou mais: o iPhone não dá zoom ao tocar */
+  color: var(--tinta);
+  min-height: 56px;
+  padding: 15px 18px;
+  border-radius: 16px;
+  background: var(--campo);
+  box-shadow: inset 0 0 0 1px var(--borda);
+  transition: box-shadow .2s ease, background .2s ease;
 }
-#formulario .sd-input:hover { box-shadow: inset 0 0 0 1px var(--linha-forte); }
+#formulario .sd-input:hover { box-shadow: inset 0 0 0 1px var(--cinza); }
 #formulario .sd-input:focus,
 #formulario .sd-input:focus-within {
-  background: rgba(95, 211, 255, 0.05);
-  box-shadow: inset 0 0 0 2px var(--cyan);
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--azul);
   outline: none;
 }
-#formulario .sd-input::placeholder { color: #66718e; opacity: 1; }
-#formulario .sd-input--error {
-  background: rgba(255, 138, 152, 0.06);
-  box-shadow: inset 0 0 0 1px rgba(255, 138, 152, 0.7);
-}
+#formulario .sd-input::placeholder { color: #656d82; opacity: 1; }
+#formulario .sd-input--error { background: #fdf3f4; box-shadow: inset 0 0 0 1.5px var(--erro); }
 #formulario textarea.sd-input,
-#formulario .sd-comment { min-height: 120px; line-height: 1.5; resize: vertical; }
+#formulario .sd-comment { min-height: 124px; line-height: 1.45; resize: vertical; }
 /* Contador de caracteres: só aparece com o campo em foco, sem cobrir o texto. */
-#formulario .sd-input.sd-text__character-counter:focus-within { width: 100%; padding-inline-end: 76px; }
+#formulario .sd-input.sd-text__character-counter:focus-within { width: 100%; padding-inline-end: 80px; }
 #formulario .sd-remaining-character-counter {
-  color: #66718e;
-  font-size: 12px;
+  color: var(--cinza);
+  font-size: 13px;
   line-height: 1;
   inset-block-end: 50%;
   transform: translateY(50%);
-  inset-inline-end: 16px;
+  inset-inline-end: 18px;
 }
 #formulario .sd-comment__content .sd-remaining-character-counter { inset-block-end: 12px; transform: none; }
 
 /* Opções: cada uma vira um bloco clicável */
 #formulario .sd-selectbase { margin-top: 2px; }
-#formulario .sd-selectbase__item.sd-item { padding: 0; margin: 0 0 10px; }
+#formulario .sd-selectbase__item.sd-item { padding: 0; margin: 0 0 8px; }
 #formulario .sd-selectbase__item.sd-item:last-child { margin-bottom: 0; }
 #formulario .sd-selectbase__label {
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
-  padding: 15px 16px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.035);
-  box-shadow: inset 0 0 0 1px var(--linha);
+  min-height: 56px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--campo);
+  box-shadow: inset 0 0 0 2px transparent;
   cursor: pointer;
-  transition: background 0.15s ease, box-shadow 0.15s ease;
+  transition: background .25s ease, box-shadow .25s ease, transform .35s var(--mola);
 }
-#formulario .sd-item--allowhover:hover .sd-selectbase__label {
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow: inset 0 0 0 1px var(--linha-forte);
-}
+#formulario .sd-item--allowhover:hover .sd-selectbase__label { background: #e9edf7; }
+#formulario .sd-selectbase__label:active { transform: scale(.985); }
 #formulario .sd-item--checked .sd-selectbase__label,
 #formulario .sd-item--checked.sd-item--allowhover:hover .sd-selectbase__label {
-  background: rgba(95, 211, 255, 0.09);
-  box-shadow: inset 0 0 0 1.5px rgba(95, 211, 255, 0.8);
+  background: #e9eeff;
+  box-shadow: inset 0 0 0 2px var(--azul);
 }
-#formulario .sd-item--error .sd-selectbase__label { box-shadow: inset 0 0 0 1px rgba(255, 138, 152, 0.45); }
+#formulario .sd-item--error .sd-selectbase__label { box-shadow: inset 0 0 0 1.5px rgba(184, 31, 53, .55); }
 #formulario .sd-item__decorator { flex: none; margin: 0; }
+#formulario .sd-item:not(.sd-item--checked) .sd-item__decorator { background: #fff; box-shadow: inset 0 0 0 1.5px var(--borda); }
 #formulario .sd-item__control-label {
-  color: var(--ink);
-  font-size: 16px;
-  line-height: 1.4;
+  color: var(--tinta);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
   padding: 0;
 }
-#formulario .sd-item--checked .sd-item__control-label { color: #fff; }
-#formulario .sd-item__control:focus-visible + .sd-item__decorator { box-shadow: 0 0 0 2px var(--cyan); }
+#formulario .sd-item__control:focus-visible + .sd-item__decorator { box-shadow: 0 0 0 3px var(--azul); }
 
-/* Autorização de contato: caixa sem moldura extra, texto menor */
-#formulario [data-name="consentimento_contato"] .sd-item__control-label { font-size: 15px; color: var(--ink-2); }
-#formulario [data-name="consentimento_contato"] .sd-item--checked .sd-item__control-label { color: var(--ink); }
+/* Autorização de contato: texto menor */
+#formulario [data-name="consentimento_contato"] .sd-item__control-label { font-size: 16px; font-weight: 400; }
 
 /* Erros */
 #formulario .sd-question__erbox,
 #formulario .sd-element__erbox {
-  background: rgba(255, 138, 152, 0.1);
-  color: #ffb6bf;
-  border-radius: 10px;
+  background: #fdecee;
+  color: var(--erro);
+  border-radius: 14px;
   box-shadow: none;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 500;
   line-height: 1.4;
-  padding: 10px 14px;
+  padding: 11px 16px;
   margin: 10px 0 0;
   width: auto;
 }
+#formulario .sd-question__erbox *,
+#formulario .sd-element__erbox * { font-size: inherit; font-weight: inherit; line-height: inherit; }
 #formulario .sd-question--error-bottom .sd-question__content { margin-bottom: 0; }
 
+/* Aviso de dados: a cor vem escrita na definição publicada, feita para o fundo escuro antigo. */
+#formulario .psai-aviso-dados { color: var(--cinza) !important; font-size: 14px !important; line-height: 1.45 !important; }
+#formulario .psai-aviso-dados a { color: var(--azul-e); }
+
 /* Botões */
-#formulario .sd-body__navigation { padding: 34px 0 0; gap: 12px; }
+#formulario .sd-body__navigation { padding: 36px 0 0; gap: 10px; }
 #formulario .sd-btn {
   font-family: var(--fonte);
-  font-size: 16px;
-  font-weight: 650;
+  font-size: 18px;
+  font-weight: 600;
   line-height: 1.2;
-  min-height: 54px;
+  letter-spacing: -0.005em;
+  min-height: 56px;
   padding: 16px 30px;
-  border-radius: 12px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, background 0.15s ease;
+  border-radius: 99px;
+  box-shadow: none;
+  transition: transform .35s var(--mola), background .25s;
 }
+#formulario .sd-btn:active { transform: scale(.95); }
 #formulario .sd-navigation__start-btn,
 #formulario .sd-navigation__next-btn,
-#formulario .sd-navigation__complete-btn {
-  background: var(--g);
-  color: #05060c;
-  box-shadow: 0 10px 30px rgba(91, 140, 255, 0.35);
-}
+#formulario .sd-navigation__complete-btn { background: var(--azul); color: #fff; }
 #formulario .sd-navigation__start-btn:hover,
 #formulario .sd-navigation__next-btn:hover,
-#formulario .sd-navigation__complete-btn:hover {
-  background: var(--g);
-  color: #05060c;
-  transform: translateY(-1px);
-  box-shadow: 0 14px 38px rgba(91, 140, 255, 0.5);
-  filter: saturate(1.15);
-}
-#formulario .sd-navigation__prev-btn {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-}
-#formulario .sd-navigation__prev-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-}
-#formulario .sd-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+#formulario .sd-navigation__complete-btn:hover { background: var(--azul-e); color: #fff; }
+#formulario .sd-navigation__prev-btn { background: #e9edf7; color: var(--tinta); }
+#formulario .sd-navigation__prev-btn:hover { background: #dde3f1; color: var(--tinta); }
+#formulario .sd-btn:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
 
-/* ---------- capa ---------- */
-.psai-capa { text-align: center; padding-top: 6px; }
+/* ---------- capa: aberta no fundo, como a abertura do site ---------- */
+body:has(.psai-capa) .psai-cartao { background: transparent; border-radius: 0; overflow: visible; }
+body:has(.psai-capa) #formulario .sd-body.sd-body--static { padding: 24px 0 40px; }
 .psai-capa h1 {
-  font-family: var(--fonte-titulo);
-  font-weight: 800;
-  font-size: clamp(32px, 6.2vw, 46px);
-  line-height: 1.04;
-  letter-spacing: -0.022em;
-  color: #fff;
-  margin: 0 auto 20px;
-  max-width: 15em;
+  font-weight: 600;
+  font-size: clamp(36px, 4.4vw, 58px);
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+  margin: 0 0 22px;
   text-wrap: balance;
 }
 .psai-capa p {
-  font-size: 18px;
-  line-height: 1.6;
-  color: var(--ink-2);
-  max-width: 30em;
-  margin: 0 auto 14px;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+  color: var(--cinza);
+  max-width: 28em;
+  margin: 0 0 14px;
   text-wrap: pretty;
 }
-.psai-capa p:last-of-type {
-  display: inline-block;
-  margin: 12px auto 0;
-  padding: 11px 18px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-size: 15px;
-  line-height: 1.45;
-}
-.psai-capa strong {
-  font-weight: 700;
-  background: var(--g);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-body:has(.psai-capa) #formulario .sd-body__navigation { justify-content: center; padding-top: 30px; }
-body:has(.psai-capa) #formulario .sd-navigation__start-btn { min-width: 240px; }
-body:has(.psai-capa) #formulario .sd-body.sd-body--static { padding-top: 48px; padding-bottom: 48px; }
-
-/* Capa (antes de "Começar"): bloco centralizado na altura da tela. As telas de perguntas seguem no topo. */
-body:has(.psai-capa) {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-body:has(.psai-capa) .psai-topo,
-body:has(.psai-capa) .psai-cartao { width: 100%; }
-body:has(.psai-capa) .psai-cartao { margin: auto; }
+.psai-capa p:last-of-type { margin-bottom: 0; }
+.psai-capa strong { font-weight: 600; color: var(--tinta); }
+body:has(.psai-capa) #formulario .sd-row { margin-top: 0; }
+body:has(.psai-capa) #formulario .sd-body__navigation { padding-top: 28px; justify-content: flex-start; }
+body:has(.psai-capa) #formulario .sd-navigation__start-btn { min-width: 220px; }
 
 /* ---------- fim ---------- */
 #formulario .sd-completedpage,
-#formulario .sd-completedpage:has(> *) { padding: 52px 44px 48px; }
+#formulario .sd-completedpage:has(> *) { padding: 56px 44px 52px; background: transparent; }
 .psai-fim { text-align: center; }
 .psai-fim::before {
   content: "";
   display: block;
-  width: 60px;
-  height: 60px;
-  margin: 0 auto 22px;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 24px;
   border-radius: 50%;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2305060C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 28px no-repeat,
-    var(--g);
-  box-shadow: 0 10px 34px rgba(91, 140, 255, 0.45);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 32px no-repeat, var(--azul);
+  animation: psai-chega .7s var(--mola) both;
 }
+@keyframes psai-chega { from { transform: scale(.4); opacity: 0; } }
 .psai-fim h3 {
-  font-family: var(--fonte-titulo);
-  font-weight: 800;
-  font-size: 32px;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-  margin: 0 0 12px;
-  color: #fff;
+  font-family: var(--fonte);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  margin: 0 0 14px;
+  color: var(--tinta);
+  text-wrap: balance;
 }
 .psai-fim p {
-  color: var(--ink-2);
-  font-size: 17px;
-  line-height: 1.6;
-  max-width: 30em;
-  margin: 0 auto 26px;
+  color: var(--cinza);
+  font-size: 18px;
+  line-height: 1.45;
+  max-width: 28em;
+  margin: 0 auto 28px;
   text-wrap: pretty;
 }
 #psai-wa:empty { display: none; }
@@ -440,16 +372,14 @@ body:has(.psai-capa) .psai-cartao { margin: auto; }
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 54px;
-  padding: 15px 26px;
-  border-radius: 12px;
+  min-height: 56px;
+  padding: 15px 28px;
+  border-radius: 99px;
   background: #25d366;
-  color: #05260f;
-  font-weight: 700;
-  font-size: 16px;
+  font-weight: 600;
+  font-size: 18px;
   text-decoration: none;
-  box-shadow: 0 10px 30px rgba(37, 211, 102, 0.3);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform .35s var(--mola), background .25s;
 }
 .psai-botao::before {
   content: "";
@@ -458,9 +388,9 @@ body:has(.psai-capa) .psai-cartao { margin: auto; }
   flex: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2305260f'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.6 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.6 2.1 1.1 1 2.1 1.3 2.4 1.4.3.2.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.8-.2 1.4z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.psai-botao:hover,
-.psai-botao:focus-visible { transform: translateY(-1px); box-shadow: 0 14px 36px rgba(37, 211, 102, 0.42); }
-.psai-botao:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.psai-botao:hover { background: #1fc45c; }
+.psai-botao:active { transform: scale(.95); }
+.psai-botao:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
 /* O SurveyJS pinta links da tela final com a cor primária: garante a cor do botão. */
 #formulario a.psai-botao,
 #formulario a.psai-botao:visited,
@@ -468,14 +398,14 @@ body:has(.psai-capa) .psai-cartao { margin: auto; }
 
 /* Calendário no fim do formulário. */
 .psai-agenda { width: 100%; }
-#psai-agenda-quadro { width: 100%; min-height: 420px; border-radius: 12px; overflow: hidden; }
+#psai-agenda-quadro { width: 100%; min-height: 420px; border-radius: 20px; overflow: hidden; }
 .psai-agenda .psai-contagem { margin: 0 auto 14px; }
 
 .psai-contagem,
-.psai-fim .psai-contagem { font-size: 14px; line-height: 1.4; color: var(--muted); margin: 14px auto 0; }
+.psai-fim .psai-contagem { font-size: 15px; line-height: 1.4; color: var(--cinza); margin: 14px auto 0; }
 
 /* Aviso de redirecionamento depois de marcar: é a última coisa da tela, precisa aparecer bem. */
-.psai-fim > .psai-contagem { font-size: 16px; font-weight: 600; color: #fff; }
+.psai-fim > .psai-contagem { font-size: 17px; font-weight: 600; color: var(--tinta); }
 
 /* Campo-armadilha: fora da tela, sem display:none (alguns robôs ignoram campos ocultos). */
 .psai-armadilha {
@@ -487,57 +417,93 @@ body:has(.psai-capa) .psai-cartao { margin: auto; }
   overflow: hidden;
 }
 
+/* ---------- computador: formulário à esquerda, degraus à direita ---------- */
+@media (min-width: 1080px) {
+  body:not(.psai-com-agenda) {
+    display: grid;
+    grid-template-columns: minmax(0, 620px) minmax(0, 520px);
+    grid-template-rows: auto 1fr;
+    column-gap: 56px;
+    justify-content: center;
+    align-content: start;
+    padding-inline: 40px;
+  }
+  body:not(.psai-com-agenda) .psai-topo { grid-column: 1 / -1; width: 100%; max-width: none; margin: 0; }
+  body:not(.psai-com-agenda) .psai-cartao { grid-column: 1; grid-row: 2; max-width: none; margin: 0; align-self: start; }
+  body:not(.psai-com-agenda):has(.psai-capa) .psai-cartao { align-self: center; padding-bottom: 40px; }
+  body:not(.psai-com-agenda) .psai-cena {
+    grid-column: 2;
+    grid-row: 2;
+    position: sticky;
+    top: max(20px, calc(50vh - 240px));
+    right: auto;
+    width: 100%;
+    align-self: start;
+  }
+  body:not(.psai-com-agenda):has(.psai-capa) .psai-cena { align-self: center; top: auto; position: relative; margin-bottom: 40px; }
+  body:not(.psai-com-agenda):has(.psai-capa) { padding-bottom: 0; }
+  body:not(.psai-com-agenda) > noscript { grid-column: 1; }
+}
 
 /* ---------- celular ---------- */
 @media (max-width: 560px) {
-  body { padding: 0 0 32px; }
-  .psai-topo { padding: 18px 20px 6px; }
-  .psai-logo { height: 26px; }
-  .psai-cartao {
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .psai-progresso { padding: 14px 20px 0; }
-  #formulario .sd-body.sd-body--static { padding: 18px 20px 28px; }
-  #formulario .sd-title.sd-container-modern__title { padding: 20px 20px 0; }
-  #formulario .sd-page__title { font-size: 26px; }
-  #formulario .sd-container-modern__title .sd-title { font-size: 28px; }
-  #formulario .sd-row { margin-top: 26px; }
+  body { padding: 0 0 24px; }
+  .psai-topo { padding: 0 22px; height: 72px; }
+  .psai-cena { right: 18px; top: 4px; width: 80px; }
+  .psai-cartao { border-radius: 30px; width: calc(100% - 16px); }
+  .psai-aviso { padding: 44px 24px; }
+  .psai-progresso { padding: 26px 18px 0; }
+  #formulario .sd-body.sd-body--static { padding: 22px 18px 24px; }
+  #formulario .sd-title.sd-container-modern__title { padding: 24px 18px 0; }
+  #formulario .sd-container-modern__title .sd-title { font-size: 36px; }
+  #formulario .sd-page__title { font-size: 32px; }
+  #formulario .sd-row { margin-top: 28px; }
   #formulario .sd-body__navigation { padding-top: 28px; }
   #formulario .sd-body__navigation .sv-action:has(.sd-navigation__next-btn),
   #formulario .sd-body__navigation .sv-action:has(.sd-navigation__complete-btn) { flex: 1; }
+  #formulario .sd-body__navigation .sv-action:has(.sd-navigation__prev-btn) { flex: none; }
   #formulario .sd-navigation__next-btn,
   #formulario .sd-navigation__complete-btn { width: 100%; }
-  #formulario .sd-navigation__prev-btn { padding-left: 22px; padding-right: 22px; }
-  .psai-capa p { font-size: 17px; }
+  #formulario .sd-navigation__prev-btn { padding-left: 24px; padding-right: 24px; }
   #formulario .sd-completedpage,
-  #formulario .sd-completedpage:has(> *) { padding: 40px 20px 32px; }
-  .psai-fim h3 { font-size: 28px; }
+  #formulario .sd-completedpage:has(> *) { padding: 44px 20px 36px; }
+  .psai-fim h3 { font-size: 34px; }
   .psai-botao { width: 100%; }
+}
 
+/* Capa no celular e no tablet: degraus grandes em cima, texto e botão embaixo, tudo na primeira tela. */
+@media (max-width: 1079px) {
+  body:has(.psai-capa) { display: flex; flex-direction: column; }
+  body:has(.psai-capa) .psai-topo { width: 100%; flex: none; }
+  body:has(.psai-capa) .psai-cartao { margin-bottom: auto; }
+  body:has(.psai-capa) #formulario .sd-body.sd-body--static { padding-top: 12px; padding-bottom: 24px; }
+}
+/* Tela baixa: ficam os degraus pequenos do topo, para o botão não sair da primeira tela. */
+@media (max-width: 560px) and (min-height: 760px), (min-width: 561px) and (max-width: 1079px) and (min-height: 900px) {
+  body:has(.psai-capa) .psai-cena { position: static; flex: none; width: min(100%, calc((100svh - 612px) * 1.26), 400px); margin: auto auto 0; }
+}
+@media (max-width: 560px) and (max-height: 759px), (min-width: 561px) and (max-width: 1079px) and (max-height: 899px) {
+  body:has(.psai-capa) .psai-cartao { margin-top: auto; }
+}
+@media (max-width: 560px) {
   body:has(.psai-capa) { padding-bottom: 0; }
-  body:has(.psai-capa) .psai-cartao {
-    flex: 1;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  body:has(.psai-capa) #formulario .sd-body.sd-body--static { padding-top: 12px; padding-bottom: 40px; }
+  body:has(.psai-capa) .psai-topo { height: 60px; }
+  body:has(.psai-capa) .psai-cartao { width: 100%; padding: 0 22px; }
+  body:has(.psai-capa) #formulario .sd-body.sd-body--static { padding-left: 0; padding-right: 0; }
+  .psai-capa h1 { font-size: clamp(32px, 9.4vw, 40px); margin-bottom: 14px; }
+  .psai-capa p { font-size: 17px; line-height: 1.38; margin-bottom: 10px; }
+  body:has(.psai-capa) #formulario .sd-body__navigation { padding-top: 20px; }
   body:has(.psai-capa) #formulario .sd-navigation__start-btn { width: 100%; }
   body:has(.psai-capa) #formulario .sd-body__navigation .sv-action { flex: 1; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
-}
-/* Com a agenda aberta, o calendário usa a largura do cartão e quase nada de margem. */
-/* Com o calendário aberto ainda falta um passo: sem o check, e o calendário sobe na tela. */
+/* Com o calendário aberto ainda falta um passo: sem o check e sem os degraus, e o calendário usa a largura do cartão. */
+.psai-com-agenda .psai-cena,
 .psai-com-agenda .psai-fim::before { display: none; }
-.psai-com-agenda #formulario .sd-completedpage:has(> *) { padding-top: 28px; }
+.psai-com-agenda #formulario .sd-completedpage:has(> *) { padding-top: 32px; }
 .psai-com-agenda #formulario .sd-completedpage { padding-left: 16px; padding-right: 16px; }
 @media (min-width: 900px) { .psai-com-agenda .psai-cartao, .psai-com-agenda .psai-topo { max-width: 860px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

@@ -41,13 +41,13 @@
       carregarCal();
       window.Cal("init", "diagnostico", { origin: ORIGEM });
       var cal = window.Cal.ns.diagnostico;
-      var config = { theme: "dark", layout: "month_view", "metadata[sessao]": o.sessao };
+      var config = { theme: "light", layout: "month_view", "metadata[sessao]": o.sessao };
       if (o.nome) config.name = o.nome;
       if (o.email) config.email = o.email;
       cal("inline", { elementOrSelector: o.onde, calLink: o.link, config: config });
       cal("ui", {
-        theme: "dark", layout: "month_view", hideEventTypeDetails: true,
-        cssVarsPerTheme: { dark: { "cal-brand": "#5fd3ff" }, light: { "cal-brand": "#071a3d" } },
+        theme: "light", layout: "month_view", hideEventTypeDetails: true,
+        cssVarsPerTheme: { dark: { "cal-brand": "#5fd3ff" }, light: { "cal-brand": "#2f5bff" } },
       });
       cal("on", { action: "linkReady", callback: function () { o.pronta(); } });
       cal("on", { action: "linkFailed", callback: function () { o.falhou(); } });
