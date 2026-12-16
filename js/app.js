@@ -552,7 +552,9 @@
     // ---------- marcar o diagnóstico (Cal.com, dentro da página) ----------
     // O link vem do banco (config agenda_link, na view). Sem link, o fim é só o WhatsApp.
     // Para o Cal.com vão nome e e-mail (já preenchidos) e o id da sessão, que liga a reserva ao lead no servidor.
-    var agendaLink = /^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*$/i.test(pub.agenda_link || "") ? pub.agenda_link : null;
+    // Quem vai atender pode ter agenda própria (horários a mais): nesse caso o servidor devolve o link dela em r.agenda_link.
+    function linkAgendaValido(v) { return /^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*$/i.test(v || "") ? v : null; }
+    var agendaLink = linkAgendaValido(pub.agenda_link);
 
     function linkDepoisDeMarcar(r, quando) {
       var numero = numeroAtendente();
@@ -617,7 +619,7 @@
       }
       var limite = setTimeout(falhou, C.esperaAgendaMs);
       window.PSAI_AGENDA.abrir({
-        link: agendaLink,
+        link: linkAgendaValido(r.agenda_link) || agendaLink,
         onde: quadro,
         nome: String(survey.getValue("lead_nome") || "").trim(),
         email: String(survey.getValue("lead_email") || "").trim(),
