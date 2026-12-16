@@ -12,8 +12,13 @@
   // Formulário: pela página curta (/f/checagem lê <meta name="psai-formulario">) ou pelo ?f= antigo.
   var metaForm = document.querySelector('meta[name="psai-formulario"]');
   var slug = ((metaForm && metaForm.content) || params.get("f") || "").trim().toLowerCase();
-  // Link pessoal (formulário de onboarding): <lead>.<validade>.<assinatura>. Quem confere é o servidor.
+  // Link pessoal (formulário de onboarding): código curto, /f/briefing?k7m2xq9p, ou o antigo
+  // ?l=<lead>.<validade>.<assinatura>. Sobra colada no fim (ponto, chave, parêntese) é ignorada. Quem confere é o servidor.
   var link = (params.get("l") || "").trim().toLowerCase();
+  if (!link && /^briefing/.test(slug)) {
+    link = (/^\?([a-hjkmnp-z2-9]{8})(?![a-z0-9_-])/i.exec(location.search) || ["", ""])[1].toLowerCase();
+  }
+  link = link.replace(/^([0-9]+[.][0-9]+[.][0-9a-f]{32})[^0-9a-z].*$/, "$1");
   var pessoal = !!link;
   // Atendente do fim: ?wpp=1, 2, 3... escolhe o WhatsApp para onde a pessoa vai ao terminar
   // (números na config whatsapp_atendentes do banco). Sem wpp, ou com valor inválido, vale o 1.
@@ -111,7 +116,7 @@
     mostrarAviso("Não encontramos este formulário.");
     return;
   }
-  if (pessoal && !/^[0-9]{1,18}[.][0-9]{9,11}[.][0-9a-f]{32}$/.test(link)) {
+  if (pessoal && !/^(?:[a-hjkmnp-z2-9]{8}|[0-9]{1,18}[.][0-9]{9,11}[.][0-9a-f]{32})$/.test(link)) {
     mostrarAviso(LINK_INVALIDO);
     return;
   }
