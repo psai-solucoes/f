@@ -236,6 +236,13 @@
       if (!o.htmlElement) return;
       var campo = o.htmlElement.querySelector("input");
       if (!campo) return;
+      // Nome de campo padrão: o preenchimento automático do celular e do navegador do Instagram/Facebook
+      // reconhece nome, telefone e e-mail por ele e pelo autocomplete da definição.
+      var PADRAO = { lead_nome: "name", lead_whatsapp: "tel", lead_email: "email" };
+      if (PADRAO[o.question.name]) {
+        campo.name = PADRAO[o.question.name];
+        if (!campo.getAttribute("autocomplete")) campo.setAttribute("autocomplete", PADRAO[o.question.name]);
+      }
       if (o.question.name === "lead_whatsapp") {
         campoTelefone = campo;
         campo.psaiUltimo = campo.value;
