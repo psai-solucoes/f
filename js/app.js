@@ -175,6 +175,14 @@
     }
 
     var survey = new Survey.Model(def);
+    // Palavra-chave em destaque: no texto da definição, ==assim== vira <span class="psai-destaque">assim</span>.
+    // Só mexe em texto que tem a marca; o resto continua texto puro, com HTML escapado.
+    survey.onTextMarkdown.add(function (sender, o) {
+      var t = String(o.text || "");
+      if (t.indexOf("==") < 0) return;
+      var esc = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      o.html = esc.replace(/==([^=]+)==/g, '<span class="psai-destaque">$1</span>');
+    });
     survey.locale = "pt-br";
 
     // Campo tel não atualiza enquanto digita (no SurveyJS o "onTyping" só vale para texto comum):

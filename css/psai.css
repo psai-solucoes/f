@@ -160,6 +160,15 @@ body[data-tela]:not([data-tela="1"]) #formulario .sd-title.sd-container-modern__
   margin: 0 0 6px;
 }
 #formulario .sd-page__description { color: var(--cinza); }
+/* Palavra-chave do título em destaque, no degradê do logo. */
+#formulario .psai-destaque {
+  font-weight: 800;
+  background: linear-gradient(90deg, #1fa8e8, #2f5bff 55%, #7a45f0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
 
 /* Perguntas */
 #formulario .sd-row { margin-top: 32px; }
