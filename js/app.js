@@ -20,7 +20,7 @@
   }
   link = link.replace(/^([0-9]+[.][0-9]+[.][0-9a-f]{32})[^0-9a-z].*$/, "$1");
   var pessoal = !!link;
-  // Atendente do fim: ?wpp=1, 2, 3... escolhe o WhatsApp para onde a pessoa vai ao terminar
+  // Reserva do atendente do fim, só para quando o servidor não diz quem ficou com o lead: ?wpp=1, 2, 3...
   // (números na config whatsapp_atendentes do banco). Sem wpp, ou com valor inválido, vale o 1.
   var wpp = (params.get("wpp") || "").trim();
   if (!/^[1-9][0-9]?$/.test(wpp)) wpp = "1";
@@ -512,32 +512,31 @@
     window.addEventListener("pagehide", enviarAoSair);
 
     // ---------- fim (8.3) ----------
-    // Fim com WhatsApp: o número é sempre o do atendente do ?wpp= (config whatsapp_atendentes, publicada na
-    // view; wpp sem número cadastrado cai no 1; sem config, o WhatsApp da PSAI do config.js).
-    // O texto é o do servidor quando ele manda (leva o código do lead, que liga a conversa ao lead);
-    // sem resposta do servidor (limite de leads por hora, rede, lead não criado) vai um texto pronto com o nome.
-    function numeroAtendente() {
-      var mapa = pub.whatsapp_atendentes && typeof pub.whatsapp_atendentes === "object" ? pub.whatsapp_atendentes : {};
-      var opcoes = [mapa[wpp], mapa["1"], C.whatsappReserva];
-      for (var i = 0; i < opcoes.length; i++) {
-        var n = String(opcoes[i] == null ? "" : opcoes[i]).replace(/\D/g, "");
-        if (n.length >= 10 && n.length <= 15) return n;
-      }
-      return null;
+    // Fim com WhatsApp: o número e o nome são os do sócio que ficou com o lead (r.atendente, do servidor).
+    // Sem resposta do servidor, vale o número do ?wpp= ou o 1 (config whatsapp_atendentes) e, por último, o do config.js;
+    // nesse caso a mensagem sai sem nome de sócio, para não chamar a pessoa errada.
+    function soNumero(v) {
+      var n = String(v == null ? "" : v).replace(/\D/g, "");
+      return n.length >= 10 && n.length <= 15 ? n : null;
     }
-    function linkWhatsApp(r) {
-      var numero = numeroAtendente();
-      if (!numero) return null;
-      var texto = null;
-      if (r.whatsapp_url) {
-        try { texto = new URL(r.whatsapp_url).searchParams.get("text"); } catch (e) { texto = null; }
-      }
-      if (!texto) {
-        var nome = String(survey.getValue("lead_nome") || "").trim().split(/\s+/)[0];
-        texto = nome ? (C.textoWhatsappReservaComNome || "").replace("{nome}", nome) : "";
-        texto = texto || C.textoWhatsappReserva || "Olá!";
-      }
-      return "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto);
+    function atendente(r) {
+      var a = (r && r.atendente) || {}, numero = soNumero(a.whatsapp);
+      if (numero) return { numero: numero, nome: String(a.nome || "").trim() };
+      var mapa = pub.whatsapp_atendentes && typeof pub.whatsapp_atendentes === "object" ? pub.whatsapp_atendentes : {};
+      return { numero: soNumero(mapa[wpp]) || soNumero(mapa["1"]) || soNumero(C.whatsappReserva), nome: "" };
+    }
+    /** Mensagem pronta, na voz do lead. O que faltar (sócio, nome, empresa, horário) some sem deixar buraco. */
+    function linkWhatsApp(r, marcou, quando) {
+      var a = atendente(r);
+      if (!a.numero) return null;
+      var limpo = function (campo) { return String(survey.getValue(campo) || "").replace(/\s+/g, " ").trim().slice(0, 80); };
+      var nome = limpo("lead_nome"), empresa = limpo("lead_empresa");
+      var eu = nome ? " Sou " + nome + (empresa ? ", da " + empresa : "") + "." : empresa ? " Sou da " + empresa + "." : "";
+      var texto = "Oi" + (a.nome ? ", " + a.nome : "") + "!" + eu + (marcou
+        ? " Acabei de agendar o diagnóstico " + (a.nome ? "com você " : "") + "pelo formulário da PSAI" + (quando ? " (" + quando + ")" : "") +
+          ". Passando para confirmar e já deixar meu contato por aqui."
+        : " Acabei de responder o formulário da PSAI e quero marcar o diagnóstico. Quais horários você tem?");
+      return "https://wa.me/" + a.numero + "?text=" + encodeURIComponent(texto);
     }
 
     function botao(texto, href) {
@@ -571,14 +570,6 @@
     function linkAgendaValido(v) { return /^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*$/i.test(v || "") ? v : null; }
     var agendaLink = linkAgendaValido(pub.agenda_link);
 
-    function linkDepoisDeMarcar(r, quando) {
-      var numero = numeroAtendente();
-      if (!numero) return null;
-      var texto = C.textoWhatsappAgendado.replace("{quando}", quando ? " para " + quando : "") +
-        (r.codigo ? " (" + r.codigo + ")" : "") + ".";
-      return "https://wa.me/" + numero + "?text=" + encodeURIComponent(texto);
-    }
-
     function quandoPorExtenso(iso) {
       var d = new Date(iso || "");
       if (isNaN(d.getTime())) return "";
@@ -587,9 +578,15 @@
         f({ hour: "2-digit", minute: "2-digit" });
     }
 
+    /** "segunda, 21/12 às 9h", para a mensagem do WhatsApp. */
+    function quandoCurto(iso) {
+      var m = /^([^,]+), ([^,]+), às 0?(\d+):(\d+)$/.exec(quandoPorExtenso(iso));
+      return m ? m[1].replace("-feira", "") + ", " + m[2] + " às " + m[3] + "h" + (m[4] === "00" ? "" : m[4]) : "";
+    }
+
     function marcado(r, inicio) {
       var quando = quandoPorExtenso(inicio);
-      var destino = linkDepoisDeMarcar(r, quando);
+      var destino = linkWhatsApp(r, true, quandoCurto(inicio));
       var caixa = alvo.querySelector(".psai-fim");
       if (!caixa) { if (destino) location.href = destino; return; }
       document.body.classList.remove("psai-com-agenda");
@@ -606,6 +603,35 @@
       abrirEm(destino, caixa, "Redirecionando para o WhatsApp");
     }
 
+    // Pergunta opcional, acima do calendário: mede quantos diagnósticos cada formato de vídeo traz.
+    // Só para quem não veio de anúncio nem de link marcado por vídeo (desses a origem já se sabe). Nunca trava a agenda.
+    // Os códigos são os do banco (catalogos, tipo o_que_trouxe).
+    var TROUXE = [["tela-dividida", "Vídeo com a tela dividida"], ["react", "Vídeo reagindo a outro vídeo"],
+      ["novelinha", "Vídeo com uma cena encenada"], ["comparativo", "Vídeo comparando agente e pessoa"],
+      ["narrado", "Vídeo narrado, com cenas da rotina"], ["trend", "Vídeo curto com texto na tela"],
+      ["conversa", "Vídeo de conversa, com perguntas"], ["lista", "Vídeo de lista (top 3, top 5)"],
+      ["video", "Um vídeo, não lembro qual"], ["indicacao", "Indicação de alguém"], ["linkedin", "LinkedIn"], ["outro", "Outro"]];
+    function perguntaTrouxe() {
+      var o = s.rastreio || {}, u = o.utms || {};
+      if (o.campaign_id || o.adset_id || o.ad_id || /^ig-video-/.test(o.o || "") || /paid|cpc|ads/i.test(u.utm_medium || "")) return null;
+      var rotulo = document.createElement("label");
+      rotulo.className = "psai-trouxe";
+      rotulo.textContent = "O que te trouxe aqui? (opcional)";
+      var lista = document.createElement("select");
+      [["", "Escolha uma opção"]].concat(TROUXE).forEach(function (x) {
+        var op = document.createElement("option");
+        op.value = x[0];
+        op.textContent = x[1];
+        lista.appendChild(op);
+      });
+      lista.addEventListener("change", function () {
+        if (!lista.value) return;
+        postar({ acao: "trouxe", slug: slug, sessao_id: s.id, codigo: lista.value }, 2).catch(function () { /* opcional */ });
+      });
+      rotulo.appendChild(lista);
+      return rotulo;
+    }
+
     function abrirAgenda(r, lugar, destino) {
       var caixa = document.createElement("div");
       caixa.className = "psai-agenda";
@@ -615,6 +641,8 @@
       espera.textContent = "Abrindo os horários…";
       var quadro = document.createElement("div");
       quadro.id = "psai-agenda-quadro";
+      var trouxe = perguntaTrouxe();
+      if (trouxe) caixa.appendChild(trouxe);
       caixa.appendChild(espera);
       caixa.appendChild(quadro);
       lugar.appendChild(caixa);
@@ -652,7 +680,7 @@
 
     function fim(r) {
       var destino = null;
-      if (psai.fim === "whatsapp_socio") destino = linkWhatsApp(r);
+      if (psai.fim === "whatsapp_socio") destino = linkWhatsApp(r, false);
       else if (r.fim_url && /^https:\/\//.test(r.fim_url)) destino = r.fim_url;
       var comAgenda = psai.fim === "whatsapp_socio" && agendaLink && window.PSAI_AGENDA;
       var tentativas = 0;

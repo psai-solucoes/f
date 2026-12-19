@@ -409,6 +409,8 @@ body:has(.psai-capa) #formulario .sd-navigation__start-btn { min-width: 220px; }
 .psai-agenda { width: 100%; }
 #psai-agenda-quadro { width: 100%; min-height: 420px; border-radius: 20px; overflow: hidden; }
 .psai-agenda .psai-contagem { margin: 0 auto 14px; }
+.psai-trouxe { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin: 0 auto 16px; font-size: 15px; color: var(--cinza); }
+.psai-trouxe select { min-height: 44px; max-width: 100%; padding: 0 12px; border: 1px solid var(--borda); border-radius: 12px; background: #fff; color: var(--tinta); font: 500 16px var(--fonte); }
 
 .psai-contagem,
 .psai-fim .psai-contagem { font-size: 15px; line-height: 1.4; color: var(--cinza); margin: 14px auto 0; }
