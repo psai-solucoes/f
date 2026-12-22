@@ -1,0 +1,23 @@
+/* Ajustes do formulário de contratação sobre o visual do formulário atual (css/psai.css). */
+.psai-capa .psai-capa-nota { font-size: 15px; margin-top: 18px; }
+#formulario .sd-page__description { color: var(--cinza); }
+/* Revisão: respostas em lista compacta, só leitura. */
+body[data-tela="revisao"] #formulario .sd-page__title { font-size: 22px; }
+body[data-tela="revisao"] #formulario .sd-input { background: var(--campo); }
+/* Duas colunas só onde cabe; no celular tudo em uma. */
+@media (max-width: 600px) {
+  #formulario .sd-row--multiple { flex-direction: column; }
+  #formulario .sd-row--multiple > div { width: 100% !important; min-width: 0 !important; flex-basis: auto !important; }
+}
+.psai-revisao { padding: 28px 44px 0; }
+.psai-revisao[hidden] { display: none; }
+.psai-revisao h2 { font-size: clamp(28px, 3vw, 36px); font-weight: 600; letter-spacing: -0.028em; line-height: 1.05; margin: 0 0 10px; }
+.psai-revisao p { margin: 0; color: var(--cinza); font-size: 17px; line-height: 1.42; }
+@media (max-width: 600px) { .psai-revisao { padding: 22px 18px 0; } .psai-revisao h2 { font-size: 28px; } }
+/* "Revisar" e "Corrigir" no mesmo desenho dos botões do formulário atual. */
+#formulario .sd-navigation__preview-btn { background: var(--azul); color: #fff; }
+#formulario .sd-navigation__preview-btn:hover { background: var(--azul-e); color: #fff; }
+@media (max-width: 600px) {
+  #formulario .sd-body__navigation .sv-action:has(.sd-navigation__preview-btn) { flex: 1; }
+  #formulario .sd-navigation__preview-btn { width: 100%; }
+}
