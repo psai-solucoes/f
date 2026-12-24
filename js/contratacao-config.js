@@ -4,5 +4,5 @@
 // Nunca coloque aqui chave de serviço ou token.
 window.PSAI_CONTRATACAO_CONFIG = {
   previa: false,
-  funcao: "https://lqxnyfloljgzoagmytuq.supabase.co/functions/v1/contratacao-resposta",
+  funcao: "https://repzgpplmafjpgwslcao.supabase.co/functions/v1/contratacao-resposta",
 };

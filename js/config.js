@@ -2,8 +2,8 @@
 // ela só lê a view formularios_publicados e chama a função formulario-resposta.
 // Nunca coloque aqui a chave de serviço ou qualquer token.
 window.PSAI_CONFIG = {
-  supabaseUrl: "https://lqxnyfloljgzoagmytuq.supabase.co",
-  chavePublica: "sb_publishable_YsoI0MAcxxvTbKSmn5TZvA_bGzL444Q",
+  supabaseUrl: "https://repzgpplmafjpgwslcao.supabase.co",
+  chavePublica: "sb_publishable_xsiYQgEB4qfwIHfMgTV2RQ__Fn5heqs",
   sessaoHoras: 24,
   esperaTelefoneMs: 800,
   redirecionarEmS: 5,
