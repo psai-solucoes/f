@@ -3,7 +3,7 @@
 // Validação de CPF e CNPJ pelos dígitos (funções cpfValido e cnpjValido em contratacao.js); o servidor confere de novo.
 (function () {
   "use strict";
-  var PRIVACIDADE = "https://psai-solucoes.github.io/privacidade.html";
+  var PRIVACIDADE = "https://www.psaisolucoes.com.br/privacidade.html";
   var UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI",
     "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
   var DIAS = [];

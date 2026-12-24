@@ -1,4 +1,4 @@
-<a href="https://psai-solucoes.github.io/">
+<a href="https://www.psaisolucoes.com.br/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/psai-solucoes/.github/main/profile/logo-escuro.svg">
     <img src="https://raw.githubusercontent.com/psai-solucoes/.github/main/profile/logo-claro.svg" alt="PSAI" height="44">
@@ -7,7 +7,7 @@
 
 # Formulários da PSAI
 
-Páginas que uma pessoa abre a partir dos links enviados pela PSAI. A página principal é [psai-solucoes.github.io/f/formulario](https://psai-solucoes.github.io/f/formulario).
+Páginas que uma pessoa abre a partir dos links enviados pela PSAI. A página principal é [www.psaisolucoes.com.br/f/formulario](https://www.psaisolucoes.com.br/f/formulario).
 
 > **Não renomeie este repositório.** O nome `f` faz parte do endereço dos links já enviados. Se ele mudar, os links param de abrir.
 
